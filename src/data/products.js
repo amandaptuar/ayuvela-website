@@ -1,0 +1,203 @@
+export const BRAND_INFO = {
+  name: "Ayuvela Ayurveda",
+  tagline: "Bringing the Wisdom of Ayurveda into Modern Living.",
+  phone: "+91 8755141790",
+  whatsappNumber: "918755141790",
+  email: "care@ayuvelaayurveda.com",
+  website: "https://www.ayuvelaayurveda.com/",
+  address: "Online-based Ayurvedic Health & Wellness Brand, Serving Delhi NCR, Uttar Pradesh & All Across India",
+  hours: "Online Enquiries & Orders: 24/7",
+  supportHours: "Mon – Sat, 9:30 AM – 7:00 PM IST",
+};
+
+export const CATEGORIES = [
+  { id: "all", label: "All Products", count: 6 },
+  {
+    id: "superfoods",
+    label: "Ayurvedic Superfoods & Supplements",
+    shortLabel: "Superfoods & Supplements",
+    count: 4,
+  },
+  {
+    id: "oral-care",
+    label: "Ayurvedic Oral Care",
+    shortLabel: "Oral Care",
+    count: 2,
+  },
+];
+
+export const PRODUCTS = [
+  {
+    id: "moringa-capsules",
+    name: "Ayuvela Moringa Capsules",
+    category: "superfoods",
+    categoryLabel: "Ayurvedic Superfoods & Supplements",
+    badge: "BESTSELLER",
+    rating: 4.8,
+    reviewsCount: 1240,
+    shortDesc:
+      "A plant-based supplement made with pure Moringa, traditionally valued for daily energy, immunity, and natural nutritional support.",
+    ingredients: ["100% Pure Moringa Oleifera Leaf Extract", "Plant-Based Vegetarian Capsule"],
+    benefits: [
+      "Rich in plant-based vitamins, minerals & antioxidants",
+      "Supports daily stamina and natural energy levels",
+      "Aids healthy digestion and immune wellness",
+    ],
+    usage: "Take 1–2 capsules daily with lukewarm water after meals, or as advised by your wellness expert.",
+    variants: [
+      { label: "30 Capsules", price: 399, mrp: 499 },
+      { label: "60 Capsules", price: 699, mrp: 899 },
+    ],
+    image: "/images/moringa-capsules.jpg",
+    fallbackColor: "#1F7A4D",
+  },
+  {
+    id: "spirulina-capsules",
+    name: "Ayuvela Spirulina Capsules",
+    category: "superfoods",
+    categoryLabel: "Ayurvedic Superfoods & Supplements",
+    badge: "TOP RATED",
+    rating: 4.9,
+    reviewsCount: 980,
+    shortDesc:
+      "A nutrient-rich blue-green algae supplement containing plant-based protein, essential amino acids, and daily micronutrients.",
+    ingredients: ["Pure Organic Spirulina (Arthrospira platensis)", "Plant-Based Vegetarian Capsule"],
+    benefits: [
+      "Natural source of complete plant-based protein",
+      "Helps combat daily fatigue and supports vitality",
+      "Supports natural detoxification and cellular health",
+    ],
+    usage: "Take 1–2 capsules daily with water after breakfast or lunch.",
+    variants: [
+      { label: "30 Capsules", price: 449, mrp: 549 },
+      { label: "60 Capsules", price: 799, mrp: 999 },
+    ],
+    image: "/images/spirulina-capsules.jpg",
+    fallbackColor: "#1B6B46",
+  },
+  {
+    id: "wheatgrass-capsules",
+    name: "Ayuvela Wheatgrass Capsules",
+    category: "superfoods",
+    categoryLabel: "Ayurvedic Superfoods & Supplements",
+    badge: "DAILY DETOX",
+    rating: 4.7,
+    reviewsCount: 760,
+    shortDesc:
+      "A convenient way to include chlorophyll-rich wheatgrass in your daily wellness routine for gut balance and vitality.",
+    ingredients: ["100% Natural Wheatgrass Powder (Triticum aestivum)", "Plant-Based Vegetarian Capsule"],
+    benefits: [
+      "Supports healthy digestion and natural alkalizing balance",
+      "Rich in chlorophyll, enzymes & dietary fiber",
+      "Promotes clean energy without caffeine",
+    ],
+    usage: "Take 1–2 capsules daily on an empty stomach or 30 minutes before meals.",
+    variants: [
+      { label: "30 Capsules", price: 379, mrp: 479 },
+      { label: "60 Capsules", price: 649, mrp: 849 },
+    ],
+    image: "/images/wheatgrass-capsules.jpg",
+    fallbackColor: "#2E8B57",
+  },
+  {
+    id: "seabuckthorn-capsules",
+    name: "Ayuvela Sea Buckthorn Capsules",
+    category: "superfoods",
+    categoryLabel: "Ayurvedic Superfoods & Supplements",
+    badge: "OMEGA RICH",
+    rating: 4.8,
+    reviewsCount: 890,
+    shortDesc:
+      "Made with Himalayan Sea Buckthorn, a naturally nutrient-rich berry known for omega fatty acids and antioxidant compounds.",
+    ingredients: ["Pure Sea Buckthorn Berry Extract (Hippophae rhamnoides)", "Plant-Based Vegetarian Capsule"],
+    benefits: [
+      "Rich in Omega 3, 6, 7 & 9 fatty acids",
+      "Supports glowing skin, hair & cellular nourishment",
+      "Packed with natural Vitamin C & antioxidants",
+    ],
+    usage: "Take 1–2 capsules daily after meals with water.",
+    variants: [
+      { label: "30 Capsules", price: 499, mrp: 629 },
+      { label: "60 Capsules", price: 899, mrp: 1149 },
+    ],
+    image: "/images/seabuckthorn-capsules.jpg",
+    fallbackColor: "#C9A24D",
+  },
+  {
+    id: "dant-manjan",
+    name: "Ayuvela Ayurvedic Dant Manjan",
+    category: "oral-care",
+    categoryLabel: "Ayurvedic Oral Care",
+    badge: "HERBAL CLASSIC",
+    rating: 4.9,
+    reviewsCount: 1520,
+    shortDesc:
+      "Traditional Ayurvedic oral care formulation featuring selected herbal ingredients for strong gums, clean teeth, and fresh breath.",
+    ingredients: ["Babool Bark", "Clove (Laung)", "Neem", "Pudina (Mint)", "Rock Salt (Sendha Namak)"],
+    benefits: [
+      "Strengthens gums and supports natural tooth enamel",
+      "Helps reduce plaque & keeps breath naturally fresh",
+      "100% fluoride-free, chemical-free traditional formula",
+    ],
+    usage: "Gently massage a small pinch onto teeth and gums with a soft brush or finger, then rinse thoroughly.",
+    variants: [{ label: "50 g Pack", price: 199, mrp: 249 }],
+    image: "/images/dant-manjan.jpg",
+    fallbackColor: "#1F7A4D",
+  },
+  {
+    id: "ayurvedic-mouthwash",
+    name: "Ayuvela Ayurvedic Mouthwash",
+    category: "oral-care",
+    categoryLabel: "Ayurvedic Oral Care",
+    badge: "ALCOHOL FREE",
+    rating: 4.8,
+    reviewsCount: 640,
+    shortDesc:
+      "Non-alcoholic Ayurvedic oral care solution designed for gentle, effective daily oral hygiene and long-lasting herbal freshness.",
+    ingredients: ["Tulsi Extract", "Neem", "Peppermint Oil", "Cardamom (Elaichi)", "Fennel"],
+    benefits: [
+      "Zero alcohol — gentle, non-burning daily rinse",
+      "Fights odor-causing bacteria for lasting freshness",
+      "Soothes gums and maintains balanced oral hygiene",
+    ],
+    usage: "Swish 15 ml undiluted for 30 seconds after brushing and spit out. Do not swallow.",
+    variants: [{ label: "200 ml Bottle", price: 249, mrp: 299 }],
+    image: "/images/mouthwash.jpg",
+    fallbackColor: "#1F7A4D",
+  },
+];
+
+export const TESTIMONIALS = [
+  {
+    id: 1,
+    name: "Riya Sharma",
+    city: "New Delhi",
+    product: "Ayuvela Moringa Capsules",
+    rating: 5,
+    text: "I started taking Ayuvela Moringa Capsules every morning and my energy levels feel much more steady throughout the workday. Clean packaging and fast delivery in Delhi NCR.",
+  },
+  {
+    id: 2,
+    name: "Amit Verma",
+    city: "Lucknow, UP",
+    product: "Ayuvela Ayurvedic Dant Manjan",
+    rating: 5,
+    text: "Finally found an authentic herbal Dant Manjan that isn't harsh. My gums feel stronger and the natural clove-mint freshness lasts for hours.",
+  },
+  {
+    id: 3,
+    name: "Neha Kapoor",
+    city: "Noida",
+    product: "Ayuvela Sea Buckthorn Capsules",
+    rating: 5,
+    text: "Love the quality of Ayuvela's supplements. Sea Buckthorn capsules have become a staple in my daily wellness routine—great value in the 60 capsule pack!",
+  },
+  {
+    id: 4,
+    name: "Saurabh Mishra",
+    city: "Ghaziabad",
+    product: "Ayuvela Ayurvedic Mouthwash",
+    rating: 5,
+    text: "Zero alcohol burn unlike regular mouthwashes. Ordering via WhatsApp was super smooth and helpful.",
+  },
+];

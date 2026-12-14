@@ -1,0 +1,1261 @@
+:root {
+  --ayuvya-yellow: #ffde4b;
+  --ayuvya-olive: #2d4820;
+  --ayuvya-forest: #1b2e04;
+  --ayuvya-sage: #3d5f39;
+  --ayuvya-pistachio: #b5ca9b;
+  --ayuvya-pill-bg: #efebe5;
+  --ayuvya-cta: #2f7d3a;
+  --ayuvya-cream: #fbf8ec;
+  --ayuvya-beige: #f7f1e8;
+  --ayuvya-tab-active: #f3efe8;
+  --ayuvya-sand: #e8d6c3;
+  --ayuvya-banner-sage: #cbd385;
+  --ayuvya-text: #1a1a1a;
+  --ayuvya-muted: #525252;
+  --white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ayuvya-text);
+  background-color: var(--white);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* Fluid wide container matching full-bleed Ayuvya desktop proportions (no huge empty side gaps) */
+.container {
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 48px);
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 30s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Sticky Navbar matching ref-image/image.png */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--white);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.navbar-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 6px clamp(14px, 3vw, 48px);
+  gap: 10px;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-self: start;
+}
+
+.nav-text-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: 4px;
+}
+
+.nav-link {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #333333;
+  padding: 4px 2px;
+  position: relative;
+  white-space: nowrap;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--ayuvya-cta);
+  font-weight: 700;
+}
+
+.nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ayuvya-cta);
+}
+
+/* Center Pill Switch */
+.brand-pill-wrap {
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px;
+  background: var(--ayuvya-pill-bg);
+  justify-self: center;
+}
+
+.brand-pill-active {
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 12px;
+  background: var(--ayuvya-cta);
+  color: var(--white);
+}
+
+.brand-pill-active img {
+  height: 36px;
+  width: 36px;
+  object-fit: contain;
+  border-radius: 999px;
+  background: var(--white);
+  padding: 2px;
+}
+
+.brand-pill-sub {
+  padding: 0 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #464e3e;
+  white-space: nowrap;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: end;
+}
+
+.nav-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  color: #1f1f1f;
+  padding: 5px;
+}
+
+.cart-badge-black {
+  position: absolute;
+  bottom: -2px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #000000;
+  color: var(--white);
+  font-size: 10.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Yellow Offer Bar directly under navbar */
+.yellow-offer-bar {
+  background-color: var(--ayuvya-yellow);
+  color: #1c1c1c;
+  text-align: center;
+  padding: 5px 12px;
+  font-size: clamp(11.5px, 1.1vw, 13px);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+/* Full-Bleed Photographic Hero Banner */
+.hero-banner-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #231912;
+}
+
+.hero-slider-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-slide-frame {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 100%;
+  min-height: clamp(500px, 50vw, 680px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.hero-bg-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero-dark-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(18, 13, 9, 0.84) 0%,
+    rgba(18, 13, 9, 0.48) 46%,
+    rgba(18, 13, 9, 0.08) 100%
+  );
+}
+
+.hero-slide-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1520px;
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(48px, 6vw, 84px) clamp(46px, 5vw, 76px);
+  display: flex;
+  align-items: center;
+}
+
+.hero-text-col {
+  max-width: 660px;
+  width: 100%;
+}
+
+.hero-pills-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.hero-feat-check {
+  display: none;
+}
+
+.hero-cta-row-wrap {
+  margin-top: 22px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hero-cta-btn {
+  background: var(--ayuvya-yellow);
+  color: var(--ayuvya-forest);
+  font-weight: 800;
+  padding: 11px 28px;
+}
+
+.hero-cta-btn:hover {
+  background: #f5d02d;
+}
+
+.hero-headline-white {
+  font-size: clamp(32px, 4.2vw, 56px);
+  font-weight: 900;
+  line-height: 1.04;
+  color: var(--white);
+  text-transform: uppercase;
+  letter-spacing: -0.4px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.hero-yellow-bar {
+  display: inline-block;
+  background: var(--ayuvya-yellow);
+  color: var(--ayuvya-forest);
+  font-size: clamp(18px, 2.2vw, 30px);
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  padding: 5px 16px;
+  margin: 12px 0 18px;
+  border-radius: 4px;
+}
+
+.hero-purple-pill {
+  display: inline-block;
+  background: #1b2e04;
+  color: var(--white);
+  font-size: clamp(10.5px, 1vw, 12.5px);
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 222, 75, 0.35);
+}
+
+.hero-white-pill {
+  display: inline-block;
+  background: var(--white);
+  color: var(--ayuvya-forest);
+  font-size: clamp(11px, 1vw, 13px);
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 6px;
+}
+
+.hero-feature-box {
+  margin-top: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  background: rgba(18, 22, 14, 0.52);
+  backdrop-filter: blur(6px);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hero-feature-item {
+  border-right: 1px solid rgba(255, 255, 255, 0.35);
+  padding-right: 10px;
+}
+
+.hero-feature-item:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.hero-dots {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 4;
+}
+
+.hero-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  transition: all 0.25s ease;
+}
+
+.hero-dot.active {
+  width: 28px;
+  background: var(--ayuvya-yellow);
+}
+
+.hero-arrow-sq {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 32px;
+  height: 42px;
+  background: rgba(120, 120, 120, 0.58);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.hero-arrow-sq:hover {
+  background: rgba(40, 40, 40, 0.82);
+}
+
+/* Deep Forest Olive Band (#2D4820) */
+.olive-band {
+  background-color: var(--ayuvya-olive);
+  padding: 16px 0 42px;
+}
+
+.olive-marquee-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 32px;
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.category-pills-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-top: 10px;
+}
+
+.ayuvya-cat-pill-card {
+  position: relative;
+  border-radius: 22px;
+  border: 2px solid var(--ayuvya-forest);
+  box-shadow: 0 3px 0 0 var(--ayuvya-forest);
+  background: linear-gradient(90deg, #b5ca9b 0%, #c6d6b0 52%, #ebe4d0 100%);
+  height: 175px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  padding-left: 16px;
+  transition: transform 0.2s ease;
+}
+
+.ayuvya-cat-pill-card:hover {
+  transform: translateY(-2px);
+}
+
+.ayuvya-cat-arrow {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--ayuvya-sage);
+  border: 1px solid var(--ayuvya-forest);
+  color: #dbe6cc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+/* Best Sellers Section */
+.section-pad {
+  padding: clamp(34px, 4vw, 56px) 0;
+}
+
+.section-heading-center {
+  font-size: clamp(21px, 2.5vw, 30px);
+  font-weight: 800;
+  color: #111827;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.ayuvya-tabs-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.ayuvya-tab-btn {
+  padding: 8px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid #3a3a3a;
+  background: var(--white);
+  color: #3a3a3a;
+  transition: all 0.2s ease;
+}
+
+.ayuvya-tab-btn.active {
+  background: var(--ayuvya-tab-active);
+  border-color: var(--ayuvya-tab-active);
+}
+
+/* Product Grid & Cards */
+.products-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.ayuvya-product-card {
+  background: var(--white);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06);
+  border: 1px solid #ece7df;
+}
+
+.ayuvya-card-img-box {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: radial-gradient(circle at center, #f4e8db 0%, #e4cfb9 100%);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.ayuvya-card-img-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ayuvya-off-circle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--ayuvya-forest);
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+  z-index: 2;
+}
+
+.ayuvya-card-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-grow: 1;
+}
+
+.variant-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.variant-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid #d4cec4;
+  background: var(--white);
+  color: #333;
+}
+
+.variant-pill.active {
+  background: var(--ayuvya-tab-active);
+  border-color: var(--ayuvya-sage);
+  color: var(--ayuvya-forest);
+  font-weight: 700;
+}
+
+.ayuvya-shop-btn {
+  background: var(--ayuvya-sage);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 10px 12px;
+  border-radius: 999px;
+  width: 100%;
+  text-align: center;
+}
+
+.ayuvya-shop-btn:hover {
+  background: var(--ayuvya-forest);
+}
+
+.btn-sage-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--ayuvya-sage);
+  color: var(--white);
+  border-radius: 999px;
+  padding: 10px 26px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.btn-sage-pill:hover {
+  background: var(--ayuvya-forest);
+}
+
+.btn-sage-outline-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--white);
+  color: var(--ayuvya-forest);
+  border: 1px solid var(--ayuvya-forest);
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Rooted in Results Split + Beige Cards */
+.rooted-split-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 30px;
+}
+
+.rooted-left-cream {
+  background: var(--ayuvya-beige);
+  padding: clamp(24px, 4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.rooted-right-photo {
+  position: relative;
+  min-height: 310px;
+  overflow: hidden;
+}
+
+.rooted-right-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rooted-watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(28px, 4vw, 52px);
+  font-weight: 300;
+  letter-spacing: 10px;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+}
+
+.why-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.why-beige-card {
+  background: var(--ayuvya-beige);
+  padding: 24px 20px;
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: 105px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+
+.why-left-italic {
+  font-size: 16.5px;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--ayuvya-sage);
+  line-height: 1.25;
+}
+
+/* What Our Customers Say */
+.reviews-band {
+  background: #f3f5f7;
+  padding: clamp(28px, 4vw, 46px) clamp(16px, 3vw, 44px);
+  border-radius: 6px;
+  position: relative;
+}
+
+.reviews-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.review-ref-card {
+  background: var(--white);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+
+.review-ref-img {
+  width: 100%;
+  aspect-ratio: 1 / 0.85;
+  object-fit: cover;
+  padding: 12px 12px 0;
+  border-radius: 14px;
+}
+
+.review-ref-body {
+  padding: 16px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+/* Botanical Brand Banner above Footer */
+.botanical-banner {
+  position: relative;
+  background-color: var(--ayuvya-banner-sage);
+  height: clamp(130px, 16vw, 185px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.botanical-wordmark {
+  font-size: clamp(28px, 4.5vw, 54px);
+  font-weight: 300;
+  letter-spacing: clamp(6px, 1vw, 12px);
+  color: var(--white);
+  z-index: 2;
+}
+
+/* Cream Footer */
+.ayuvya-footer {
+  background-color: var(--ayuvya-cream);
+  color: #1f1f1f;
+}
+
+.footer-main-5 {
+  padding: 40px 0 32px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr;
+  gap: 24px;
+}
+
+.footer-col-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111111;
+  margin-bottom: 12px;
+}
+
+.footer-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13.5px;
+  color: #2c2c2c;
+}
+
+.footer-list a:hover,
+.footer-list button:hover {
+  color: var(--ayuvya-cta);
+  text-decoration: underline;
+}
+
+.footer-list button {
+  font-size: 13.5px;
+  color: #2c2c2c;
+  text-align: left;
+}
+
+.footer-brand-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.footer-social-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.footer-badges-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.social-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #1b2e04;
+  color: var(--white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-bottom-bar {
+  background-color: var(--ayuvya-forest);
+  background-image: radial-gradient(rgba(195, 211, 169, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+  color: var(--white);
+  text-align: center;
+  padding: 14px 20px;
+  font-size: 13px;
+}
+
+/* Floating Expert Chat / WhatsApp Avatar */
+.floating-wa-avatar {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 80;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: var(--ayuvya-cta);
+  color: var(--white);
+  border: 2px solid var(--white);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.online-dot {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #22c55e;
+  border: 2px solid var(--white);
+}
+
+/* Drawers, Modals, Inputs */
+.overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.48);
+  z-index: 100;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.52);
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.cart-drawer {
+  width: 100%;
+  max-width: 420px;
+  background: var(--white);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.15);
+}
+
+.modal-card {
+  background: var(--white);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 760px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: clamp(18px, 3vw, 26px);
+  position: relative;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 28px;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  font-family: inherit;
+  font-size: 14px;
+  background: var(--white);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--ayuvya-sage);
+  color: var(--white);
+  border-radius: 999px;
+  padding: 11px 24px;
+  font-weight: 700;
+  font-size: 14.5px;
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--white);
+  color: var(--ayuvya-forest);
+  border: 1px solid var(--ayuvya-forest);
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-weight: 700;
+  font-size: 14.5px;
+}
+
+.mobile-bottom-pill,
+.mobile-menu-btn {
+  display: none;
+}
+
+/* ================= RESPONSIVE BREAKPOINTS ================= */
+
+/* Laptop / Tablet Landscape (<= 1120px) */
+@media (max-width: 1120px) {
+  .products-grid-4 {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .category-pills-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .why-grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .footer-main-5 {
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+}
+
+/* Tablet Portrait (<= 900px) */
+@media (max-width: 900px) {
+  .nav-text-links {
+    display: none;
+  }
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+  .hero-slide-inner {
+    grid-template-columns: 1fr;
+    padding: 28px 46px;
+    text-align: left;
+  }
+  .hero-dark-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(24, 17, 12, 0.82) 0%,
+      rgba(24, 17, 12, 0.65) 100%
+    );
+  }
+  .rooted-split-wrap,
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+  .reviews-grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .products-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile (<= 680px) */
+@media (max-width: 680px) {
+  .brand-pill-sub {
+    display: none;
+  }
+  .navbar-grid {
+    padding: 6px 12px;
+  }
+  .brand-pill-active {
+    padding: 3px 10px;
+  }
+  .brand-pill-active img {
+    height: 24px;
+  }
+  .hero-slide-frame {
+    min-height: 460px;
+  }
+  .hero-dark-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(18, 13, 9, 0.56) 0%,
+      rgba(18, 13, 9, 0.86) 100%
+    );
+  }
+  .hero-slide-inner {
+    padding: 28px 18px 54px;
+  }
+  .hero-headline-white {
+    font-size: 26px;
+    line-height: 1.15;
+  }
+  .hero-yellow-bar {
+    font-size: 14.5px;
+    padding: 5px 12px;
+    margin: 8px 0 12px;
+  }
+  .hero-pills-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hero-purple-pill {
+    font-size: 10px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    line-height: 1.35;
+  }
+  .hero-white-pill {
+    font-size: 10px;
+    padding: 5px 11px;
+    border-radius: 999px;
+  }
+  .hero-feature-box {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    margin-top: 12px;
+    border-radius: 10px;
+  }
+  .hero-feature-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-right: none;
+    border-bottom: none;
+    padding-right: 0;
+    padding-bottom: 0;
+  }
+  .hero-feat-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: rgba(255, 222, 75, 0.22);
+    color: var(--ayuvya-yellow);
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .hero-cta-row-wrap {
+    margin-top: 16px;
+  }
+  .hero-cta-btn {
+    padding: 10px 24px;
+    font-size: 13.5px;
+  }
+  .hero-feature-item {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    padding-right: 0;
+    padding-bottom: 6px;
+  }
+  .hero-feature-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .category-pills-4,
+  .products-grid-4,
+  .why-grid-3,
+  .reviews-grid-3 {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 12px;
+    padding-bottom: 6px;
+  }
+  .category-pills-4::-webkit-scrollbar,
+  .products-grid-4::-webkit-scrollbar,
+  .why-grid-3::-webkit-scrollbar,
+  .reviews-grid-3::-webkit-scrollbar,
+  .ayuvya-tabs-row::-webkit-scrollbar {
+    display: none;
+  }
+  .ayuvya-cat-pill-card {
+    flex: 0 0 76%;
+    min-width: 245px;
+    scroll-snap-align: start;
+    height: 132px;
+    border-radius: 16px;
+    padding-left: 12px;
+  }
+  .ayuvya-tabs-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-bottom: 20px;
+  }
+  .ayuvya-tab-btn {
+    flex-shrink: 0;
+  }
+  .ayuvya-product-card {
+    flex: 0 0 72%;
+    min-width: 230px;
+    scroll-snap-align: start;
+  }
+  .ayuvya-card-body {
+    padding: 12px;
+    gap: 6px;
+  }
+  .ayuvya-off-circle {
+    width: 40px;
+    height: 40px;
+    top: 8px;
+    right: 8px;
+  }
+  .why-beige-card {
+    flex: 0 0 84%;
+    min-width: 265px;
+    scroll-snap-align: start;
+    grid-template-columns: 90px 1fr;
+    padding: 18px 14px;
+  }
+  .review-ref-card {
+    flex: 0 0 85%;
+    min-width: 270px;
+    scroll-snap-align: start;
+  }
+  .reviews-band .hero-arrow-sq {
+    display: none;
+  }
+  .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+  .footer-main-5 {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    text-align: center;
+  }
+  .footer-brand-head,
+  .footer-social-row,
+  .footer-badges-row {
+    justify-content: center;
+  }
+  .footer-list {
+    align-items: center;
+  }
+  .footer-list button {
+    text-align: center;
+  }
+  .botanical-banner svg {
+    width: 110px !important;
+    height: 110px !important;
+  }
+  .mobile-bottom-pill {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 75;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: rgba(192, 210, 163, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--ayuvya-olive);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  }
+  .floating-wa-avatar {
+    bottom: 72px;
+    right: 14px;
+    width: 46px;
+    height: 46px;
+  }
+  body {
+    padding-bottom: 66px;
+  }
+}
+
+/* Extra-small phones (<= 400px) */
+@media (max-width: 400px) {
+  .footer-main-5 {
+    grid-template-columns: 1fr;
+  }
+}
