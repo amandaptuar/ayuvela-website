@@ -1,0 +1,180 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  calcDiscountPct,
+  calcOrderTotals,
+  filterAndSortProducts,
+  isValidPhone,
+  isValidPincode,
+  normalizeCategory,
+  normalizeProduct,
+  slugify,
+  toDbCategory,
+  toDbProduct,
+} from "../src/utils/storeHelpers.js";
+
+const ROOT = path.resolve(process.cwd());
+
+test("slugify generates clean URL-safe slugs", () => {
+  assert.equal(slugify("Ayuvela Moringa Capsules!"), "ayuvela-moringa-capsules");
+  assert.equal(slugify("  50g Dant Manjan  "), "50g-dant-manjan");
+});
+
+test("calcOrderTotals applies free shipping at >= ₹499 and ₹49 below ₹499", () => {
+  assert.deepEqual(calcOrderTotals([]), { subtotal: 0, shippingFee: 0, totalAmount: 0 });
+  assert.deepEqual(calcOrderTotals([{ price: 199, qty: 2 }]), {
+    subtotal: 398,
+    shippingFee: 49,
+    totalAmount: 447,
+  });
+  assert.deepEqual(calcOrderTotals([{ price: 499, qty: 1 }]), {
+    subtotal: 499,
+    shippingFee: 0,
+    totalAmount: 499,
+  });
+  // Clamps negative values safely
+  assert.deepEqual(calcOrderTotals([{ price: -100, qty: 2 }]), {
+    subtotal: 0,
+    shippingFee: 0,
+    totalAmount: 0,
+  });
+});
+
+test("calcDiscountPct handles valid, zero, and inverted MRPs safely", () => {
+  assert.equal(calcDiscountPct(500, 400), 20);
+  assert.equal(calcDiscountPct(0, 100), 0);
+  assert.equal(calcDiscountPct(300, 350), 0);
+});
+
+test("isValidPhone and isValidPincode validate Indian customer inputs", () => {
+  assert.equal(isValidPhone("+91 8755141790"), true);
+  assert.equal(isValidPhone("8755141790"), true);
+  assert.equal(isValidPhone("12345"), false);
+  assert.equal(isValidPhone("abcdefghij"), false);
+
+  assert.equal(isValidPincode("110016"), true);
+  assert.equal(isValidPincode("201301"), true);
+  assert.equal(isValidPincode("11001"), false);
+  assert.equal(isValidPincode("11001A"), false);
+});
+
+test("toDbCategory and normalizeCategory support custom dynamic categories", () => {
+  const dbCat = toDbCategory({
+    name: "Skin & Hair Care",
+    description: "Herbal oils and serums",
+    sortOrder: 3,
+  });
+  assert.equal(dbCat.slug, "skin-hair-care");
+  assert.equal(dbCat.name, "Skin & Hair Care");
+
+  const norm = normalizeCategory({ ...dbCat, id: "cat-uuid-1" });
+  assert.equal(norm.id, "cat-uuid-1");
+  assert.equal(norm.slug, "skin-hair-care");
+});
+
+test("toDbProduct and normalizeProduct round-trip and clamp ratings safely", () => {
+  const dbRow = toDbProduct({
+    name: "Test Herbal Product",
+    category: "oral-care",
+    categoryLabel: "Ayurvedic Oral Care",
+    rating: 9,
+    reviewsCount: -5,
+    shortDesc: "Herbal formula",
+    ingredients: ["Neem", "Clove"],
+    benefits: ["Fresh breath"],
+    variants: [{ label: "50 g", price: 199, mrp: 249 }],
+    image: "/images/dant-manjan.jpg",
+  });
+
+  assert.equal(dbRow.category, "oral-care");
+  assert.equal(dbRow.rating, 5);
+  assert.equal(dbRow.reviews_count, 0);
+
+  const normalized = normalizeProduct({ ...dbRow, id: "uuid-1" });
+  assert.equal(normalized.id, "uuid-1");
+  assert.equal(normalized.categoryLabel, "Ayurvedic Oral Care");
+  assert.equal(normalized.variants[0].price, 199);
+});
+
+test("filterAndSortProducts handles search, category, and empty variants without crashing", () => {
+  const list = [
+    normalizeProduct({
+      id: "1",
+      name: "Moringa Capsules",
+      category: "superfoods",
+      rating: 4.9,
+      short_desc: "Energy",
+      ingredients: ["Moringa"],
+      variants: [{ label: "30 Caps", price: 399, mrp: 499 }],
+    }),
+    normalizeProduct({
+      id: "2",
+      name: "Empty Variant Item",
+      category: "oral-care",
+      rating: 4.2,
+      short_desc: "Oral rinse",
+      ingredients: ["Tulsi"],
+      variants: [],
+    }),
+    normalizeProduct({
+      id: "3",
+      name: "Dant Manjan",
+      category: "oral-care",
+      rating: 4.8,
+      short_desc: "Teeth care",
+      ingredients: ["Clove", "Neem"],
+      variants: [{ label: "50 g", price: 199, mrp: 249 }],
+    }),
+  ];
+
+  const oral = filterAndSortProducts(list, { category: "oral-care", sortBy: "price-low" });
+  assert.equal(oral.length, 2);
+  assert.equal(oral[0].id, "2");
+  assert.equal(oral[1].id, "3");
+
+  const searchClove = filterAndSortProducts(list, { query: "clove" });
+  assert.equal(searchClove.length, 1);
+  assert.equal(searchClove[0].name, "Dant Manjan");
+
+  const topRated = filterAndSortProducts(list, { sortBy: "rating" });
+  assert.equal(topRated[0].id, "1");
+});
+
+test("Supabase schema.sql defines categories, products, orders, enquiries, reviews, RLS, track_order, and no seed products", () => {
+  const sql = fs.readFileSync(path.join(ROOT, "supabase", "schema.sql"), "utf8");
+  for (const table of [
+    "public.categories",
+    "public.products",
+    "public.orders",
+    "public.enquiries",
+    "public.product_reviews",
+  ]) {
+    assert.match(sql, new RegExp(`create table if not exists ${table.replace(".", "\\.")}`, "i"));
+    assert.match(sql, new RegExp(`alter table ${table.replace(".", "\\.")} enable row level security`, "i"));
+  }
+  assert.match(sql, /create or replace function public\.track_order/i);
+  assert.match(sql, /create or replace function public\.sync_product_rating_stats/i);
+  assert.match(sql, /create or replace function public\.sync_product_category_fields/i);
+  assert.match(sql, /create or replace function public\.sync_category_to_products/i);
+  assert.match(sql, /rating numeric\(2,1\) not null default 0\.0/i);
+  assert.match(sql, /insert into storage\.buckets/i);
+  assert.equal(/insert into public\.products/i.test(sql), false, "schema.sql must not contain seed product inserts");
+});
+
+test("Required static assets and pages exist in project", () => {
+  const requiredFiles = [
+    "public/logo.png",
+    "public/images/hero-lifestyle.jpg",
+    "public/images/oral-care-hero.jpg",
+    "public/images/rooted-forest.jpg",
+    "src/pages/HomePage.jsx",
+    "src/pages/ProductsPage.jsx",
+    "src/pages/ContactPage.jsx",
+    "src/pages/AdminPage.jsx",
+  ];
+  for (const rel of requiredFiles) {
+    assert.equal(fs.existsSync(path.join(ROOT, rel)), true, `Missing required file: ${rel}`);
+  }
+});

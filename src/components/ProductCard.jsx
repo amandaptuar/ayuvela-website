@@ -1,13 +1,15 @@
 import React, { useState } from "react";
-import { Star, ShoppingBag, MessageCircle } from "lucide-react";
+import { Star, ShoppingBag, MessageCircle, Leaf } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { BRAND_INFO } from "../data/products";
+import { calcDiscountPct } from "../utils/storeHelpers";
 
 export default function ProductCard({ product, onOpenDetail }) {
   const { addToCart } = useCart();
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const variant = product.variants[selectedIdx];
-  const discountPct = Math.round(((variant.mrp - variant.price) / variant.mrp) * 100);
+  const variants = product.variants || [];
+  const variant = variants[selectedIdx] || variants[0] || { label: "Standard", price: 0, mrp: 0 };
+  const discountPct = calcDiscountPct(variant.mrp, variant.price);
 
   const handleWhatsAppOrder = (e) => {
     e.stopPropagation();
@@ -20,7 +22,27 @@ export default function ProductCard({ product, onOpenDetail }) {
   return (
     <article className="ayuvya-product-card">
       <div className="ayuvya-card-img-box" onClick={() => onOpenDetail(product)}>
-        <img src={product.image} alt={product.name} loading="lazy" />
+        {product.image ? (
+          <img src={product.image} alt={product.name} loading="lazy" />
+        ) : (
+          <div
+            style={{
+              width: "100%",
+              height: "100%",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+              color: "#3D5F39",
+              fontSize: 12,
+              fontWeight: 700,
+            }}
+          >
+            <Leaf size={36} />
+            <span>Ayuvela Ayurveda</span>
+          </div>
+        )}
         {discountPct > 0 && (
           <span className="ayuvya-off-circle">
             <span style={{ fontSize: 13, fontWeight: 800 }}>{discountPct}%</span>
@@ -30,15 +52,39 @@ export default function ProductCard({ product, onOpenDetail }) {
       </div>
 
       <div className="ayuvya-card-body">
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+        <div
+          onClick={() => onOpenDetail({ ...product, _openReview: true })}
+          style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", cursor: "pointer" }}
+          title="View or write a review for this product"
+        >
           <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star key={i} size={13} fill="#111111" color="#111111" />
-            ))}
+            {Array.from({ length: 5 }).map((_, i) => {
+              const hasReviews = (product.reviewsCount || 0) > 0;
+              const filled = hasReviews && i < Math.round(Number(product.rating || 0));
+              return (
+                <Star
+                  key={i}
+                  size={13}
+                  fill={filled ? "#111111" : "none"}
+                  color={filled ? "#111111" : "#9ca3af"}
+                />
+              );
+            })}
           </div>
-          <span style={{ fontSize: 12.5, color: "#374151", fontWeight: 500 }}>
-            {product.reviewsCount.toLocaleString()} Reviews
-          </span>
+          {(product.reviewsCount || 0) > 0 ? (
+            <>
+              <span style={{ fontSize: 12.5, color: "#111827", fontWeight: 700 }}>
+                {Number(product.rating || 0).toFixed(1)}
+              </span>
+              <span style={{ fontSize: 12, color: "#4b5563", fontWeight: 500 }}>
+                ({product.reviewsCount.toLocaleString()} Reviews)
+              </span>
+            </>
+          ) : (
+            <span style={{ fontSize: 12, color: "#3D5F39", fontWeight: 600 }}>
+              Be first to rate &amp; review
+            </span>
+          )}
         </div>
 
         <h3

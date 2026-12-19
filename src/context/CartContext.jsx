@@ -1,12 +1,33 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { calcOrderTotals } from "../utils/storeHelpers";
 
 const CartContext = createContext(null);
+const CART_STORAGE_KEY = "ayuvela_cart_v1";
+
+function loadStoredCart() {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 export function CartProvider({ children }) {
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState(loadStoredCart);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [items]);
+
   const addToCart = (product, variant) => {
+    if (!product || !variant) return;
     setItems((prev) => {
       const key = `${product.id}-${variant.label}`;
       const existing = prev.find((i) => i.key === key);
@@ -20,9 +41,9 @@ export function CartProvider({ children }) {
           id: product.id,
           name: product.name,
           variantLabel: variant.label,
-          price: variant.price,
-          mrp: variant.mrp,
-          image: product.image,
+          price: Math.max(0, Number(variant.price || 0)),
+          mrp: Math.max(0, Number(variant.mrp || variant.price || 0)),
+          image: product.image || "",
           qty: 1,
         },
       ];
@@ -45,7 +66,7 @@ export function CartProvider({ children }) {
   const clearCart = () => setItems([]);
 
   const totalCount = items.reduce((sum, i) => sum + i.qty, 0);
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const { subtotal, shippingFee, totalAmount } = calcOrderTotals(items);
 
   return (
     <CartContext.Provider
@@ -59,6 +80,8 @@ export function CartProvider({ children }) {
         clearCart,
         totalCount,
         subtotal,
+        shippingFee,
+        totalAmount,
       }}
     >
       {children}

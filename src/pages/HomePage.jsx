@@ -5,9 +5,8 @@ import {
   Award,
   HeartHandshake,
   ArrowRight,
-  Star,
 } from "lucide-react";
-import { PRODUCTS, TESTIMONIALS } from "../data/products";
+import { useProducts } from "../context/ProductsContext";
 import ProductCard from "../components/ProductCard";
 import ProductModal from "../components/ProductModal";
 
@@ -54,20 +53,20 @@ const OLIVE_MARQUEE = [
   { icon: <HeartHandshake size={18} color="#FFFFFF" />, text: "Made to Support Your Wellness Journey" },
 ];
 
-const CATEGORY_CARDS = [
+const DEFAULT_CATEGORY_CARDS = [
   {
     title: "Ayurvedic\nSuperfoods",
-    to: "/products?category=superfoods",
+    to: "/products",
     image: "/images/moringa-capsules.jpg",
   },
   {
     title: "Daily\nNutrition",
-    to: "/products?category=superfoods",
+    to: "/products",
     image: "/images/seabuckthorn-capsules.jpg",
   },
   {
     title: "Ayurvedic\nOral Care",
-    to: "/products?category=oral-care",
+    to: "/products",
     image: "/images/dant-manjan.jpg",
   },
   {
@@ -75,12 +74,6 @@ const CATEGORY_CARDS = [
     to: "/products",
     image: "/images/mouthwash.jpg",
   },
-];
-
-const HOME_TABS = [
-  { id: "best", label: "Best Sellers" },
-  { id: "superfoods", label: "Superfoods & Supplements" },
-  { id: "oral-care", label: "Ayurvedic Oral Care" },
 ];
 
 const WHY_CARDS = [
@@ -111,46 +104,8 @@ const WHY_CARDS = [
   },
 ];
 
-const CUSTOMER_CARDS = [
-  {
-    title: "Loved this product",
-    quote:
-      "Moringa Capsules really worked for my daily energy! Clean natural formula with no heaviness. Perfect for busy workdays.",
-    name: "Rohit Sharma",
-    btnLabel: "Shop Ayuvela Moringa",
-    image: "/images/moringa-capsules.jpg",
-    productId: "moringa-capsules",
-  },
-  {
-    title: "Saw real progress every morning",
-    quote:
-      "Started taking Spirulina & Wheatgrass capsules regularly. Digestion feels lighter and stamina stays consistent throughout the day.",
-    name: "Rohan Mehta",
-    btnLabel: "Shop Ayuvela Spirulina",
-    image: "/images/spirulina-capsules.jpg",
-    productId: "spirulina-capsules",
-  },
-  {
-    title: "Natural freshness all day!",
-    quote:
-      "The Ayurvedic Dant Manjan and non-alcoholic Mouthwash feel so gentle on gums and keep breath fresh naturally. Truly authentic.",
-    name: "Ravi Choudhary",
-    btnLabel: "Shop Dant Manjan",
-    image: "/images/dant-manjan.jpg",
-    productId: "dant-manjan",
-  },
-  {
-    title: "Great daily immunity support",
-    quote:
-      "Sea Buckthorn 60-capsule pack is amazing value. Fast delivery in Noida and super helpful WhatsApp support.",
-    name: "Neha Kapoor",
-    btnLabel: "Shop Sea Buckthorn",
-    image: "/images/seabuckthorn-capsules.jpg",
-    productId: "seabuckthorn-capsules",
-  },
-];
-
 export default function HomePage() {
+  const { products, categories, loading } = useProducts();
   const [slideIdx, setSlideIdx] = useState(0);
   const [activeTab, setActiveTab] = useState("best");
   const [activeProduct, setActiveProduct] = useState(null);
@@ -163,12 +118,32 @@ export default function HomePage() {
     return () => clearInterval(timer);
   }, []);
 
+  const dynamicCategories = categories.filter((c) => c.id !== "all");
+  const homeTabs = [
+    { id: "best", label: "Best Sellers" },
+    ...dynamicCategories.map((c) => ({ id: c.id, label: c.label })),
+  ];
+
+  const oliveCards =
+    dynamicCategories.length > 0
+      ? [
+          ...dynamicCategories.slice(0, 3).map((c, idx) => ({
+            title: c.label,
+            to: `/products?category=${encodeURIComponent(c.id)}`,
+            image: c.image || DEFAULT_CATEGORY_CARDS[idx % DEFAULT_CATEGORY_CARDS.length].image,
+          })),
+          {
+            title: "Shop All\nProducts",
+            to: "/products",
+            image: "/images/mouthwash.jpg",
+          },
+        ]
+      : DEFAULT_CATEGORY_CARDS;
+
   const displayedProducts =
     activeTab === "best"
-      ? PRODUCTS.slice(0, 4)
-      : PRODUCTS.filter((p) => p.category === activeTab);
-
-  const visibleReviews = CUSTOMER_CARDS.slice(0, 3);
+      ? products.slice(0, 4)
+      : products.filter((p) => p.category === activeTab);
 
   return (
     <>
@@ -257,7 +232,7 @@ export default function HomePage() {
 
         <div className="container">
           <div className="category-pills-4">
-            {CATEGORY_CARDS.map((cat) => (
+            {oliveCards.map((cat) => (
               <div
                 key={cat.title}
                 className="ayuvya-cat-pill-card"
@@ -301,7 +276,7 @@ export default function HomePage() {
           </h2>
 
           <div className="ayuvya-tabs-row">
-            {HOME_TABS.map((tab) => (
+            {homeTabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
@@ -313,15 +288,41 @@ export default function HomePage() {
             ))}
           </div>
 
-          <div className="products-grid-4">
-            {displayedProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onOpenDetail={setActiveProduct}
-              />
-            ))}
-          </div>
+          {loading ? (
+            <div style={{ textAlign: "center", padding: "40px 16px", color: "#525252" }}>
+              Loading products...
+            </div>
+          ) : displayedProducts.length === 0 ? (
+            <div
+              style={{
+                textAlign: "center",
+                padding: "44px 20px",
+                background: "#FBF8EC",
+                borderRadius: 16,
+                border: "1px solid #e5e1d4",
+              }}
+            >
+              <h3 style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}>
+                Products Coming Soon
+              </h3>
+              <p style={{ fontSize: 14, color: "#525252", marginBottom: 16 }}>
+                Our Ayurvedic formulations are being updated. Contact us directly for orders and enquiries.
+              </p>
+              <Link to="/contact" className="btn-sage-pill">
+                Contact Us
+              </Link>
+            </div>
+          ) : (
+            <div className="products-grid-4">
+              {displayedProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onOpenDetail={setActiveProduct}
+                />
+              ))}
+            </div>
+          )}
 
           <div style={{ textAlign: "center", marginTop: 34 }}>
             <Link to="/products" className="btn-sage-pill">
@@ -385,70 +386,6 @@ export default function HomePage() {
                 </div>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. What Our Customers Say matching ref-image/image copy 3.png */}
-      <section className="section-pad" style={{ paddingTop: 16 }}>
-        <div className="container">
-          <div className="reviews-band">
-            <h2 className="section-heading-center" style={{ marginBottom: 28 }}>
-              What Our Customers Say
-            </h2>
-
-            <div className="reviews-grid-3">
-              {visibleReviews.map((rev) => {
-                const matchedProd = PRODUCTS.find((p) => p.id === rev.productId) || PRODUCTS[0];
-                return (
-                  <div key={rev.name} className="review-ref-card">
-                    <img src={rev.image} alt={rev.title} className="review-ref-img" />
-
-                    <div className="review-ref-body">
-                      <h3 style={{ fontSize: 15.5, fontWeight: 800, color: "#111827" }}>
-                        {rev.title}
-                      </h3>
-                      <p
-                        style={{
-                          fontSize: 13,
-                          fontStyle: "italic",
-                          fontWeight: 600,
-                          color: "#1f2937",
-                          lineHeight: 1.5,
-                        }}
-                      >
-                        &ldquo;{rev.quote}&rdquo;
-                      </p>
-                      <div style={{ fontSize: 12.5, color: "#4b5563", fontWeight: 500 }}>
-                        - {rev.name}
-                      </div>
-
-                      <div style={{ display: "flex", gap: 3, margin: "4px 0" }}>
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star key={i} size={15} fill="#84CC16" color="#84CC16" />
-                        ))}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setActiveProduct(matchedProd)}
-                        style={{
-                          background: "#1B2E04",
-                          color: "#FFFFFF",
-                          fontSize: 13,
-                          fontWeight: 700,
-                          padding: "8px 18px",
-                          borderRadius: 999,
-                          marginTop: "auto",
-                        }}
-                      >
-                        {rev.btnLabel}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           </div>
         </div>
       </section>

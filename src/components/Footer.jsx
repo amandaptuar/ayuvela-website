@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { X, MessageCircle, Phone } from "lucide-react";
 import { BRAND_INFO } from "../data/products";
+import { useProducts } from "../context/ProductsContext";
 
 const POLICY_CONTENT = {
   terms: {
@@ -32,6 +33,7 @@ const POLICY_CONTENT = {
 };
 
 export default function Footer() {
+  const { categories } = useProducts();
   const [activePolicy, setActivePolicy] = useState(null);
 
   return (
@@ -186,24 +188,13 @@ export default function Footer() {
           <div>
             <h3 className="footer-col-title">Categories</h3>
             <ul className="footer-list">
-              <li>
-                <Link to="/products">All Products</Link>
-              </li>
-              <li>
-                <Link to="/products?category=superfoods">Superfoods &amp; Supplements</Link>
-              </li>
-              <li>
-                <Link to="/products?category=oral-care">Ayurvedic Oral Care</Link>
-              </li>
-              <li>
-                <Link to="/products">Moringa Capsules</Link>
-              </li>
-              <li>
-                <Link to="/products">Spirulina Capsules</Link>
-              </li>
-              <li>
-                <Link to="/products">Dant Manjan</Link>
-              </li>
+              {categories.map((cat) => (
+                <li key={cat.id}>
+                  <Link to={cat.id === "all" ? "/products" : `/products?category=${encodeURIComponent(cat.id)}`}>
+                    {cat.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -214,7 +205,7 @@ export default function Footer() {
                 <Link to="/contact">Contact Us</Link>
               </li>
               <li>
-                <Link to="/contact">Track Order</Link>
+                <Link to="/contact#track-order">Track Order</Link>
               </li>
               <li>
                 <a

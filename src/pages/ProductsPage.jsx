@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { PRODUCTS, CATEGORIES } from "../data/products";
+import { useProducts } from "../context/ProductsContext";
+import { filterAndSortProducts } from "../utils/storeHelpers";
 import ProductCard from "../components/ProductCard";
 import ProductModal from "../components/ProductModal";
 
 export default function ProductsPage({ initialSearch = "" }) {
+  const { products, categories, loading } = useProducts();
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCat, setSelectedCat] = useState(searchParams.get("category") || "all");
   const [query, setQuery] = useState(initialSearch);
@@ -14,10 +16,10 @@ export default function ProductsPage({ initialSearch = "" }) {
 
   useEffect(() => {
     const paramCat = searchParams.get("category");
-    if (paramCat && CATEGORIES.some((c) => c.id === paramCat)) {
+    if (paramCat && categories.some((c) => c.id === paramCat)) {
       setSelectedCat(paramCat);
     }
-  }, [searchParams]);
+  }, [searchParams, categories]);
 
   useEffect(() => {
     if (initialSearch) setQuery(initialSearch);
@@ -32,20 +34,10 @@ export default function ProductsPage({ initialSearch = "" }) {
     }
   };
 
-  const filtered = PRODUCTS.filter((p) => {
-    const matchesCat = selectedCat === "all" || p.category === selectedCat;
-    const q = query.trim().toLowerCase();
-    const matchesSearch =
-      !q ||
-      p.name.toLowerCase().includes(q) ||
-      p.shortDesc.toLowerCase().includes(q) ||
-      p.ingredients.some((i) => i.toLowerCase().includes(q));
-    return matchesCat && matchesSearch;
-  }).sort((a, b) => {
-    if (sortBy === "price-low") return a.variants[0].price - b.variants[0].price;
-    if (sortBy === "price-high") return b.variants[0].price - a.variants[0].price;
-    if (sortBy === "rating") return b.rating - a.rating;
-    return 0;
+  const filtered = filterAndSortProducts(products, {
+    category: selectedCat,
+    query,
+    sortBy,
   });
 
   return (
@@ -112,7 +104,7 @@ export default function ProductsPage({ initialSearch = "" }) {
           </div>
 
           <div className="ayuvya-tabs-row" style={{ justifyContent: "flex-start", marginBottom: 28 }}>
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
@@ -124,7 +116,11 @@ export default function ProductsPage({ initialSearch = "" }) {
             ))}
           </div>
 
-          {filtered.length === 0 ? (
+          {loading ? (
+            <div style={{ textAlign: "center", padding: "48px 20px", color: "#525252" }}>
+              Loading Ayuvela products...
+            </div>
+          ) : filtered.length === 0 ? (
             <div
               style={{
                 textAlign: "center",
