@@ -166,6 +166,8 @@ test("Supabase schema.sql defines categories, products, orders, enquiries, revie
 test("Required static assets and pages exist in project", () => {
   const requiredFiles = [
     "public/logo.png",
+    "public/_redirects",
+    "vercel.json",
     "public/images/hero-lifestyle.jpg",
     "public/images/oral-care-hero.jpg",
     "public/images/rooted-forest.jpg",
