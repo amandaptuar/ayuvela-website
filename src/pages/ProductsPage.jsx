@@ -142,7 +142,7 @@ export default function ProductsPage({ initialSearch = "" }) {
               </button>
             </div>
           ) : (
-            <div className="products-grid-4">
+            <div className="products-grid-4 products-grid-vertical-mobile">
               {filtered.map((product) => (
                 <ProductCard
                   key={product.id}

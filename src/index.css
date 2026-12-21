@@ -1178,6 +1178,18 @@ img {
     min-width: 230px;
     scroll-snap-align: start;
   }
+  .products-grid-4.products-grid-vertical-mobile {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+  .products-grid-4.products-grid-vertical-mobile .ayuvya-product-card {
+    flex: initial;
+    min-width: 0;
+    width: 100%;
+  }
   .ayuvya-card-body {
     padding: 12px;
     gap: 6px;
