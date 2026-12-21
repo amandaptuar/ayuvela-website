@@ -157,14 +157,22 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <div style={{ fontWeight: 700, fontSize: 14.5 }}>Phone &amp; WhatsApp</div>
-                    <a
-                      href={`tel:${BRAND_INFO.phone.replace(/\s+/g, "")}`}
-                      style={{ color: "#3D5F39", fontWeight: 700, fontSize: 15 }}
-                    >
-                      {BRAND_INFO.phone}
-                    </a>
-                    <div style={{ fontSize: 12.5, color: "#4b5563" }}>
-                      Tap to call or message on WhatsApp
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 12px", marginTop: 2 }}>
+                      <a
+                        href={`tel:${BRAND_INFO.phone.replace(/\s+/g, "")}`}
+                        style={{ color: "#3D5F39", fontWeight: 700, fontSize: 15 }}
+                      >
+                        {BRAND_INFO.phone}
+                      </a>
+                      <a
+                        href={`tel:${BRAND_INFO.secondaryPhone.replace(/\s+/g, "")}`}
+                        style={{ color: "#3D5F39", fontWeight: 700, fontSize: 15 }}
+                      >
+                        {BRAND_INFO.secondaryPhone}
+                      </a>
+                    </div>
+                    <div style={{ fontSize: 12.5, color: "#4b5563", marginTop: 2 }}>
+                      Tap a number to call, or chat directly via WhatsApp links below
                     </div>
                   </div>
                 </div>
@@ -213,7 +221,7 @@ export default function ContactPage() {
                     <MapPin size={19} />
                   </div>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: 14.5 }}>Service &amp; Business Area</div>
+                    <div style={{ fontWeight: 700, fontSize: 14.5 }}>Business Address</div>
                     <div style={{ fontSize: 14, color: "#4b5563" }}>{BRAND_INFO.address}</div>
                   </div>
                 </div>
@@ -241,7 +249,7 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              <div style={{ marginTop: 22 }}>
+              <div style={{ marginTop: 22, display: "flex", flexDirection: "column", gap: 10 }}>
                 <a
                   href={`https://wa.me/${BRAND_INFO.whatsappNumber}?text=${encodeURIComponent(
                     "Hello Ayuvela Ayurveda! I need help with an order / product enquiry."
@@ -252,7 +260,19 @@ export default function ContactPage() {
                   style={{ width: "100%" }}
                 >
                   <MessageCircle size={18} />
-                  Chat Directly on WhatsApp
+                  WhatsApp Chat ({BRAND_INFO.secondaryPhone})
+                </a>
+                <a
+                  href={`https://wa.me/${BRAND_INFO.secondaryWhatsappNumber}?text=${encodeURIComponent(
+                    "Hello Ayuvela Ayurveda! I need help with an order / product enquiry."
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-sage-outline-pill"
+                  style={{ width: "100%" }}
+                >
+                  <MessageCircle size={18} />
+                  WhatsApp Chat ({BRAND_INFO.phone})
                 </a>
               </div>
             </div>

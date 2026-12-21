@@ -14,7 +14,13 @@ import {
   toDbCategory,
   toDbProduct,
 } from "../src/utils/storeHelpers.js";
-import { CATALOG_CATEGORIES, CATALOG_PRODUCTS } from "../src/data/products.js";
+import {
+  BRAND_INFO,
+  CATALOG_CATEGORIES,
+  CATALOG_PRODUCTS,
+  FEATURED_REVIEWS,
+  STORE_VIDEOS,
+} from "../src/data/products.js";
 
 const ROOT = path.resolve(process.cwd());
 
@@ -223,4 +229,50 @@ test("All 6 catalog products have verified images, details, directions, and no c
       assert.equal(fs.existsSync(diskPath), true, `Missing image file on disk: ${diskPath}`);
     }
   }
+});
+
+test("Official price list, Dant Manjan 30g & 50g, videos (0358 first), reviews, and updated address/phones are present", () => {
+  assert.match(BRAND_INFO.address, /Kosi Kalan.*Mathura.*281403/i);
+  assert.equal(BRAND_INFO.email, "Ayuvelaayurveda468@gmail.com");
+  assert.match(BRAND_INFO.phone, /8630802632/);
+  assert.match(BRAND_INFO.secondaryPhone, /8755141790/);
+
+  assert.equal(STORE_VIDEOS.length, 4);
+  assert.equal(STORE_VIDEOS[0].src, "/videos/IMG_0358.MP4");
+  for (const vid of STORE_VIDEOS) {
+    const vidDisk = path.join(ROOT, "public", vid.src.replace(/^\//, ""));
+    assert.equal(fs.existsSync(vidDisk), true, `Missing video file: ${vidDisk}`);
+  }
+
+  assert.ok(FEATURED_REVIEWS.length >= 3);
+
+  const bySlug = new Map(CATALOG_PRODUCTS.map((p) => [p.slug, p]));
+  assert.deepEqual(
+    bySlug.get("ayuvela-ayurvedic-dant-manjan").variants.map((v) => [v.label, v.price, v.mrp]),
+    [
+      ["30 g Pack", 49, 60],
+      ["50 g Pack", 70, 80],
+    ]
+  );
+  assert.deepEqual(
+    bySlug.get("ayuvela-herbal-mouth-wash").variants.map((v) => [v.price, v.mrp]),
+    [[79, 130]]
+  );
+  for (const slug of [
+    "ayuvela-moringa-capsule",
+    "ayuvela-spirulina-capsule",
+    "ayuvela-wheatgrass-capsule",
+  ]) {
+    assert.deepEqual(
+      bySlug.get(slug).variants.map((v) => [v.price, v.mrp]),
+      [
+        [169, 299],
+        [249, 499],
+      ]
+    );
+  }
+  assert.deepEqual(
+    bySlug.get("ayuvela-sea-buckthorn-capsule").variants.map((v) => [v.price, v.mrp]),
+    [[249, 499]]
+  );
 });

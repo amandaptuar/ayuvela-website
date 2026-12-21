@@ -5,8 +5,12 @@ import {
   Award,
   HeartHandshake,
   ArrowRight,
+  Star,
+  PlayCircle,
 } from "lucide-react";
 import { useProducts } from "../context/ProductsContext";
+import { FEATURED_REVIEWS, STORE_VIDEOS } from "../data/products";
+import { fetchRecentApprovedReviews } from "../services/storeApi";
 import ProductCard from "../components/ProductCard";
 
 const HERO_SLIDES = [
@@ -107,7 +111,14 @@ export default function HomePage() {
   const { products, categories, loading } = useProducts();
   const [slideIdx, setSlideIdx] = useState(0);
   const [activeTab, setActiveTab] = useState("best");
+  const [liveReviews, setLiveReviews] = useState([]);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchRecentApprovedReviews(6).then((rows) => {
+      if (rows && rows.length > 0) setLiveReviews(rows);
+    });
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -329,11 +340,27 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. Rooted in Results. Proven by People. matching ref-image/image copy 2.png */}
-      <section className="section-pad" style={{ paddingTop: 12 }}>
+      {/* 4. About Ayuvela Ayurveda — Rooted in Results. Proven by People. */}
+      <section id="about-ayuvela" className="section-pad" style={{ paddingTop: 12 }}>
         <div className="container">
           <div className="rooted-split-wrap">
             <div className="rooted-left-cream">
+              <span
+                style={{
+                  display: "inline-block",
+                  fontSize: 11.5,
+                  fontWeight: 800,
+                  textTransform: "uppercase",
+                  letterSpacing: 1,
+                  color: "#2D4820",
+                  background: "#eef4e4",
+                  padding: "4px 12px",
+                  borderRadius: 999,
+                  marginBottom: 10,
+                }}
+              >
+                About Ayuvela Ayurveda
+              </span>
               <h2
                 style={{
                   fontSize: "clamp(24px, 2.8vw, 32px)",
@@ -343,24 +370,41 @@ export default function HomePage() {
                   lineHeight: 1.2,
                 }}
               >
-                Rooted in Results. Proven by People.
+                Back to Nature, Back to You. Rooted in Results.
               </h2>
               <p
                 style={{
                   fontSize: 15,
                   color: "#374151",
                   lineHeight: 1.65,
-                  marginBottom: 22,
+                  marginBottom: 12,
                 }}
               >
                 Ayuvela Ayurveda is a return to balance in a world that’s forgotten how to pause.
-                Born from the roots of Indian Ayurvedic &amp; herbal wisdom and tailored for modern
-                lifestyles, Ayuvela creates potent, honest, and accessible formulations that fit
-                seamlessly into your life.
+                Rooted in Kosi Kalan, Mathura (Uttar Pradesh) and serving families across Delhi NCR
+                and India, we bring the timeless wisdom of Ayurveda into modern living through pure
+                Ayurvedic superfood capsules and gentle herbal oral care.
               </p>
-              <Link to="/products" className="btn-sage-pill">
-                SHOP ALL
-              </Link>
+              <p
+                style={{
+                  fontSize: 14,
+                  color: "#4b5563",
+                  lineHeight: 1.6,
+                  marginBottom: 22,
+                }}
+              >
+                Every formulation prioritizes clean botanicals, transparent labeling, and honest
+                pricing — from Moringa, Spirulina, Wheatgrass &amp; Sea Buckthorn capsules to daily
+                Dant Manjan &amp; Herbal Mouth Wash.
+              </p>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <Link to="/products" className="btn-sage-pill">
+                  Explore Products
+                </Link>
+                <Link to="/contact" className="btn-sage-outline-pill">
+                  Contact Us
+                </Link>
+              </div>
             </div>
 
             <div className="rooted-right-photo">
@@ -383,6 +427,140 @@ export default function HomePage() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Videos Section (0358 first) */}
+      <section id="videos" className="section-pad" style={{ paddingTop: 10 }}>
+        <div className="container">
+          <div style={{ textAlign: "center", marginBottom: 28 }}>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                fontSize: 12,
+                fontWeight: 800,
+                textTransform: "uppercase",
+                letterSpacing: 0.9,
+                color: "#2D4820",
+                background: "#eef4e4",
+                padding: "5px 14px",
+                borderRadius: 999,
+                marginBottom: 10,
+              }}
+            >
+              <PlayCircle size={15} /> Ayuvela Reels &amp; Highlights
+            </span>
+            <h2 className="section-heading-center" style={{ marginBottom: 6 }}>
+              See Ayuvela in Action
+            </h2>
+            <p style={{ fontSize: 14.5, color: "#525252", maxWidth: 560, margin: "0 auto" }}>
+              Watch how our pure herbal superfoods and oral care essentials fit effortlessly into
+              your everyday routine.
+            </p>
+          </div>
+
+          <div className="videos-grid-4">
+            {STORE_VIDEOS.map((vid, idx) => (
+              <div key={vid.id} className="video-reel-card">
+                <div className="video-reel-frame">
+                  <video
+                    src={vid.src}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    muted={idx === 0}
+                  />
+                </div>
+                <div className="video-reel-body">
+                  <h3>{vid.title}</h3>
+                  <p>{vid.caption}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Customer Reviews Section */}
+      <section id="customer-reviews" className="section-pad" style={{ paddingTop: 8 }}>
+        <div className="container">
+          <div className="reviews-band">
+            <h2 className="section-heading-center" style={{ marginBottom: 8 }}>
+              What Our Customers Say
+            </h2>
+            <p
+              style={{
+                textAlign: "center",
+                fontSize: 14,
+                color: "#525252",
+                maxWidth: 560,
+                margin: "0 auto 28px",
+              }}
+            >
+              Real experiences shared by Ayuvela Ayurveda customers. Open any product to read or add
+              your own rating and review.
+            </p>
+
+            <div className="reviews-grid-3">
+              {(liveReviews.length > 0
+                ? liveReviews.slice(0, 3).map((r) => ({
+                    id: r.id,
+                    productSlug: r.products?.slug || "ayuvela-ayurvedic-dant-manjan",
+                    productName: r.products?.name || "Ayuvela Product",
+                    image: r.products?.image || "/images/products/dant-manjan-main.jpg",
+                    rating: r.rating,
+                    reviewerName: r.reviewer_name,
+                    city: r.reviewer_city || "India",
+                    title: r.title || "Verified Customer Review",
+                    comment: r.comment,
+                  }))
+                : FEATURED_REVIEWS
+              ).map((rev) => (
+                <article key={rev.id} className="review-ref-card">
+                  <img
+                    src={rev.image}
+                    alt={rev.productName}
+                    className="review-ref-img"
+                    loading="lazy"
+                  />
+                  <div className="review-ref-body">
+                    <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star
+                          key={i}
+                          size={15}
+                          fill={i < rev.rating ? "#C9A24D" : "none"}
+                          color={i < rev.rating ? "#C9A24D" : "#9ca3af"}
+                        />
+                      ))}
+                    </div>
+                    <h3 style={{ fontSize: 15.5, fontWeight: 800, color: "#111827" }}>
+                      {rev.title}
+                    </h3>
+                    <p style={{ fontSize: 13.5, color: "#4b5563", lineHeight: 1.55 }}>
+                      “{rev.comment}”
+                    </p>
+                    <div style={{ fontSize: 12.5, fontWeight: 700, color: "#1B2E04", marginTop: "auto" }}>
+                      — {rev.reviewerName} ({rev.city})
+                    </div>
+                    <Link
+                      to={`/products/${encodeURIComponent(rev.productSlug)}#reviews`}
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 700,
+                        color: "#3D5F39",
+                        textDecoration: "underline",
+                      }}
+                    >
+                      {rev.productName} &rarr;
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>

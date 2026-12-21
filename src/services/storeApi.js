@@ -317,6 +317,22 @@ export async function fetchProductReviews(productId) {
   return data || [];
 }
 
+export async function fetchRecentApprovedReviews(limit = 6) {
+  if (!isSupabaseConfigured || !supabase) return [];
+  const { data, error } = await supabase
+    .from("product_reviews")
+    .select("*, products(name, slug, image)")
+    .eq("is_approved", true)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    console.error("Supabase fetchRecentApprovedReviews error:", error);
+    return [];
+  }
+  return data || [];
+}
+
 export async function createProductReview(reviewInput) {
   requireSupabase();
   const ratingVal = Number(reviewInput.rating);

@@ -161,11 +161,31 @@ export default function Footer() {
               © AYUVELA AYURVEDA
             </p>
             <p style={{ fontSize: 12, color: "#4b5563", lineHeight: 1.55, marginBottom: 10 }}>
-              Online-based Ayurvedic Health &amp; Wellness Brand
+              {BRAND_INFO.address}
               <br />
-              Serving Delhi NCR, Uttar Pradesh &amp; All Across India
+              Email:{" "}
+              <a href={`mailto:${BRAND_INFO.email}`} style={{ fontWeight: 600, color: "#1B2E04" }}>
+                {BRAND_INFO.email}
+              </a>
               <br />
-              Phone / WhatsApp: {BRAND_INFO.phone}
+              Phone / WhatsApp:{" "}
+              <a
+                href={`https://wa.me/${BRAND_INFO.secondaryWhatsappNumber}`}
+                target="_blank"
+                rel="noreferrer"
+                style={{ fontWeight: 700, color: "#1B2E04" }}
+              >
+                {BRAND_INFO.phone}
+              </a>
+              {", "}
+              <a
+                href={`https://wa.me/${BRAND_INFO.whatsappNumber}`}
+                target="_blank"
+                rel="noreferrer"
+                style={{ fontWeight: 700, color: "#1B2E04" }}
+              >
+                {BRAND_INFO.secondaryPhone}
+              </a>
             </p>
             <div className="footer-badges-row">
               {["UPI", "GPay", "Paytm", "PhonePe", "Cards"].map((badge) => (
@@ -213,7 +233,16 @@ export default function Footer() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  WhatsApp Support
+                  WhatsApp ({BRAND_INFO.secondaryPhone})
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`https://wa.me/${BRAND_INFO.secondaryWhatsappNumber}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  WhatsApp ({BRAND_INFO.phone})
                 </a>
               </li>
               <li>
@@ -247,13 +276,16 @@ export default function Footer() {
             <h3 className="footer-col-title">About</h3>
             <ul className="footer-list">
               <li>
-                <Link to="/">About Ayuvela</Link>
+                <Link to="/#about-ayuvela">About Ayuvela</Link>
+              </li>
+              <li>
+                <Link to="/#videos">Videos</Link>
+              </li>
+              <li>
+                <Link to="/#customer-reviews">Customer Reviews</Link>
               </li>
               <li>
                 <Link to="/products">Our Formulations</Link>
-              </li>
-              <li>
-                <Link to="/contact">24/7 Enquiries</Link>
               </li>
             </ul>
           </div>
