@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { useProducts } from "../context/ProductsContext";
+import { CATALOG_CATEGORIES, CATALOG_PRODUCTS } from "../data/products";
 import { slugify } from "../utils/storeHelpers";
 import {
   fetchAllCategoriesAdmin,
@@ -67,6 +68,7 @@ const EMPTY_PRODUCT = {
   benefitsText: "",
   usage: "",
   image: "",
+  gallery: [],
   isActive: true,
   sortOrder: 0,
   variants: [{ label: "Standard Pack", price: "", mrp: "" }],
@@ -147,6 +149,7 @@ export default function AdminPage() {
   const [showQuickCat, setShowQuickCat] = useState(false);
   const [quickCatName, setQuickCatName] = useState("");
   const [savingQuickCat, setSavingQuickCat] = useState(false);
+  const [syncingCatalog, setSyncingCatalog] = useState(false);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -352,6 +355,7 @@ export default function AdminPage() {
       benefitsText: (prod.benefits || []).join("\n"),
       usage: prod.usage || "",
       image: prod.image || "",
+      gallery: Array.isArray(prod.gallery) ? prod.gallery : [],
       isActive: prod.isActive !== false,
       sortOrder: prod.sortOrder || 0,
       variants:
@@ -391,6 +395,47 @@ export default function AdminPage() {
       showToast(err?.message || "Failed to create category.");
     } finally {
       setSavingQuickCat(false);
+    }
+  };
+
+  const handleSyncCatalogToSupabase = async () => {
+    setSyncingCatalog(true);
+    try {
+      const existingCats = await fetchAllCategoriesAdmin();
+      const catBySlug = new Map(existingCats.map((c) => [c.slug, c]));
+
+      for (const cat of CATALOG_CATEGORIES) {
+        if (!catBySlug.has(cat.slug)) {
+          const created = await createCategory(cat);
+          catBySlug.set(created.slug, created);
+        }
+      }
+
+      const existingProds = await fetchAllProductsAdmin();
+      const prodSlugs = new Set(existingProds.map((p) => p.slug));
+
+      let added = 0;
+      for (const prod of CATALOG_PRODUCTS) {
+        if (!prodSlugs.has(prod.slug)) {
+          const matchedCat = catBySlug.get(prod.category);
+          await createProduct({
+            ...prod,
+            categoryId: matchedCat?.id || null,
+          });
+          added += 1;
+        }
+      }
+
+      showToast(
+        added > 0
+          ? `Imported ${added} product${added === 1 ? "" : "s"} & categories to Supabase!`
+          : "All 6 catalog products are already synced in Supabase."
+      );
+      await Promise.all([loadAll(), refreshProducts()]);
+    } catch (err) {
+      showToast(err?.message || "Failed to sync catalog to Supabase.");
+    } finally {
+      setSyncingCatalog(false);
     }
   };
 
@@ -455,6 +500,7 @@ export default function AdminPage() {
           .filter(Boolean),
         usage: prodForm.usage,
         image: prodForm.image,
+        gallery: prodForm.gallery || [],
         isActive: prodForm.isActive,
         sortOrder: Number(prodForm.sortOrder),
         variants: cleanVariants,
@@ -988,6 +1034,17 @@ export default function AdminPage() {
                   >
                     <Star size={15} /> View Customer Reviews ({reviews.length})
                   </button>
+                  {products.length === 0 && (
+                    <button
+                      type="button"
+                      className="btn-sage-pill"
+                      disabled={syncingCatalog}
+                      onClick={handleSyncCatalogToSupabase}
+                    >
+                      <Upload size={15} />{" "}
+                      {syncingCatalog ? "Importing Catalog..." : "Import 6 Labelled Products to Supabase"}
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -1293,7 +1350,24 @@ export default function AdminPage() {
               </div>
 
               {filteredProducts.length === 0 ? (
-                <p style={{ fontSize: 14, color: "#6b7280" }}>No products match your filter.</p>
+                <div style={{ textAlign: "center", padding: "28px 16px" }}>
+                  <p style={{ fontSize: 14, color: "#6b7280", marginBottom: 14 }}>
+                    {products.length === 0
+                      ? "Your Supabase products table is currently empty. Import the 6 verified Ayuvela products with one click or add a new product manually."
+                      : "No products match your filter."}
+                  </p>
+                  {products.length === 0 && (
+                    <button
+                      type="button"
+                      className="btn-sage-pill"
+                      disabled={syncingCatalog}
+                      onClick={handleSyncCatalogToSupabase}
+                    >
+                      <Upload size={15} />{" "}
+                      {syncingCatalog ? "Importing..." : "Import 6 Labelled Products to Supabase"}
+                    </button>
+                  )}
+                </div>
               ) : (
                 <div style={{ overflowX: "auto" }}>
                   <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
@@ -2102,31 +2176,30 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="form-row-2">
-                <div>
-                  <label style={{ display: "block", fontSize: 12.5, fontWeight: 700, marginBottom: 4 }}>
-                    Ingredients (comma-separated)
-                  </label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    placeholder="Moringa Leaf, Veg Capsule"
-                    value={prodForm.ingredientsText}
-                    onChange={(e) => setProdForm({ ...prodForm, ingredientsText: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: "block", fontSize: 12.5, fontWeight: 700, marginBottom: 4 }}>
-                    How to Use
-                  </label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    placeholder="Take 1-2 capsules daily..."
-                    value={prodForm.usage}
-                    onChange={(e) => setProdForm({ ...prodForm, usage: e.target.value })}
-                  />
-                </div>
+              <div>
+                <label style={{ display: "block", fontSize: 12.5, fontWeight: 700, marginBottom: 4 }}>
+                  Ingredients (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Moringa Leaf Extract, Spinach Extract, Ginger Extract"
+                  value={prodForm.ingredientsText}
+                  onChange={(e) => setProdForm({ ...prodForm, ingredientsText: e.target.value })}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: 12.5, fontWeight: 700, marginBottom: 4 }}>
+                  Directions for Use (one step per line)
+                </label>
+                <textarea
+                  rows={3}
+                  className="form-input"
+                  placeholder={"Step 1: Take 1–2 capsules daily with water.\nStep 2: Take preferably with meals."}
+                  value={prodForm.usage}
+                  onChange={(e) => setProdForm({ ...prodForm, usage: e.target.value })}
+                />
               </div>
 
               <div>

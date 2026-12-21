@@ -26,13 +26,14 @@ export function CartProvider({ children }) {
     }
   }, [items]);
 
-  const addToCart = (product, variant) => {
+  const addToCart = (product, variant, qty = 1) => {
     if (!product || !variant) return;
+    const safeQty = Math.max(1, Number(qty) || 1);
     setItems((prev) => {
       const key = `${product.id}-${variant.label}`;
       const existing = prev.find((i) => i.key === key);
       if (existing) {
-        return prev.map((i) => (i.key === key ? { ...i, qty: i.qty + 1 } : i));
+        return prev.map((i) => (i.key === key ? { ...i, qty: i.qty + safeQty } : i));
       }
       return [
         ...prev,
@@ -43,8 +44,8 @@ export function CartProvider({ children }) {
           variantLabel: variant.label,
           price: Math.max(0, Number(variant.price || 0)),
           mrp: Math.max(0, Number(variant.mrp || variant.price || 0)),
-          image: product.image || "",
-          qty: 1,
+          image: variant.image || product.image || "",
+          qty: safeQty,
         },
       ];
     });

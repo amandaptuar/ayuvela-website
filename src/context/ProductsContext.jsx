@@ -1,11 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { fetchActiveCategories, fetchActiveProducts } from "../services/storeApi";
+import { CATALOG_CATEGORIES, CATALOG_PRODUCTS } from "../data/products";
 
 const ProductsContext = createContext(null);
 
 export function ProductsProvider({ children }) {
   const [products, setProducts] = useState([]);
   const [dbCategories, setDbCategories] = useState([]);
+  const [isCatalogFallback, setIsCatalogFallback] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const refreshProducts = useCallback(async () => {
@@ -15,12 +17,20 @@ export function ProductsProvider({ children }) {
         fetchActiveProducts(),
         fetchActiveCategories(),
       ]);
-      setProducts(prodData || []);
-      setDbCategories(catData || []);
+      if (prodData && prodData.length > 0) {
+        setProducts(prodData);
+        setDbCategories(catData || []);
+        setIsCatalogFallback(false);
+      } else {
+        setProducts(CATALOG_PRODUCTS);
+        setDbCategories(catData && catData.length > 0 ? catData : CATALOG_CATEGORIES);
+        setIsCatalogFallback(true);
+      }
     } catch (err) {
       console.error("Failed to load products:", err);
-      setProducts([]);
-      setDbCategories([]);
+      setProducts(CATALOG_PRODUCTS);
+      setDbCategories(CATALOG_CATEGORIES);
+      setIsCatalogFallback(true);
     } finally {
       setLoading(false);
     }
@@ -70,7 +80,9 @@ export function ProductsProvider({ children }) {
   }, [products, dbCategories]);
 
   return (
-    <ProductsContext.Provider value={{ products, categories, dbCategories, loading, refreshProducts }}>
+    <ProductsContext.Provider
+      value={{ products, categories, dbCategories, isCatalogFallback, loading, refreshProducts }}
+    >
       {children}
     </ProductsContext.Provider>
   );

@@ -4,7 +4,6 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import { useProducts } from "../context/ProductsContext";
 import { filterAndSortProducts } from "../utils/storeHelpers";
 import ProductCard from "../components/ProductCard";
-import ProductModal from "../components/ProductModal";
 
 export default function ProductsPage({ initialSearch = "" }) {
   const { products, categories, loading } = useProducts();
@@ -12,7 +11,6 @@ export default function ProductsPage({ initialSearch = "" }) {
   const [selectedCat, setSelectedCat] = useState(searchParams.get("category") || "all");
   const [query, setQuery] = useState(initialSearch);
   const [sortBy, setSortBy] = useState("featured");
-  const [activeProduct, setActiveProduct] = useState(null);
 
   useEffect(() => {
     const paramCat = searchParams.get("category");
@@ -149,15 +147,12 @@ export default function ProductsPage({ initialSearch = "" }) {
                 <ProductCard
                   key={product.id}
                   product={product}
-                  onOpenDetail={setActiveProduct}
                 />
               ))}
             </div>
           )}
         </div>
       </section>
-
-      <ProductModal product={activeProduct} onClose={() => setActiveProduct(null)} />
     </>
   );
 }

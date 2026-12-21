@@ -14,6 +14,7 @@ import {
   toDbCategory,
   toDbProduct,
 } from "../src/utils/storeHelpers.js";
+import { CATALOG_CATEGORIES, CATALOG_PRODUCTS } from "../src/data/products.js";
 
 const ROOT = path.resolve(process.cwd());
 
@@ -173,10 +174,53 @@ test("Required static assets and pages exist in project", () => {
     "public/images/rooted-forest.jpg",
     "src/pages/HomePage.jsx",
     "src/pages/ProductsPage.jsx",
+    "src/pages/ProductDetailPage.jsx",
     "src/pages/ContactPage.jsx",
     "src/pages/AdminPage.jsx",
   ];
   for (const rel of requiredFiles) {
     assert.equal(fs.existsSync(path.join(ROOT, rel)), true, `Missing required file: ${rel}`);
+  }
+});
+
+test("All 6 catalog products have verified images, details, directions, and no cross-product mixing", () => {
+  assert.equal(CATALOG_CATEGORIES.length, 2);
+  assert.equal(CATALOG_PRODUCTS.length, 6);
+
+  const expectedPrefixes = {
+    "ayuvela-moringa-capsule": "moringa-",
+    "ayuvela-spirulina-capsule": "spirulina-",
+    "ayuvela-wheatgrass-capsule": "wheatgrass-",
+    "ayuvela-sea-buckthorn-capsule": "seabuckthorn-",
+    "ayuvela-ayurvedic-dant-manjan": "dant-manjan-",
+    "ayuvela-herbal-mouth-wash": "mouthwash-",
+  };
+
+  const slugs = new Set();
+  for (const prod of CATALOG_PRODUCTS) {
+    assert.equal(slugs.has(prod.slug), false, `Duplicate product slug: ${prod.slug}`);
+    slugs.add(prod.slug);
+
+    assert.ok(prod.shortDesc.length > 20, `Missing description on ${prod.name}`);
+    assert.ok(prod.ingredients.length >= 3, `Missing ingredients on ${prod.name}`);
+    assert.ok(prod.benefits.length >= 3, `Missing benefits on ${prod.name}`);
+    assert.ok(prod.usage.includes("Step 1"), `Missing step-by-step usage directions on ${prod.name}`);
+    assert.ok(prod.variants.length >= 1, `Missing variants on ${prod.name}`);
+    assert.ok(prod.gallery.length >= 4, `Missing gallery images on ${prod.name}`);
+
+    const prefix = expectedPrefixes[prod.slug];
+    const allImages = [
+      prod.image,
+      ...prod.gallery.map((g) => g.src),
+      ...prod.variants.map((v) => v.image).filter(Boolean),
+    ];
+    for (const imgPath of allImages) {
+      assert.ok(
+        imgPath.startsWith(`/images/products/${prefix}`),
+        `Cross-product image mismatch on ${prod.slug}: ${imgPath}`
+      );
+      const diskPath = path.join(ROOT, "public", imgPath.replace(/^\//, ""));
+      assert.equal(fs.existsSync(diskPath), true, `Missing image file on disk: ${diskPath}`);
+    }
   }
 });

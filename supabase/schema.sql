@@ -54,6 +54,7 @@ create table if not exists public.products (
   usage text not null default '',
   variants jsonb not null default '[]'::jsonb,
   image text not null default '',
+  gallery jsonb not null default '[]'::jsonb,
   is_active boolean not null default true,
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
@@ -61,6 +62,7 @@ create table if not exists public.products (
 );
 
 alter table public.products alter column rating set default 0.0;
+alter table public.products add column if not exists gallery jsonb not null default '[]'::jsonb;
 
 create index if not exists idx_products_category_id on public.products(category_id);
 create index if not exists idx_products_category_slug on public.products(category);

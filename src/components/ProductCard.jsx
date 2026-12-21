@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Star, ShoppingBag, MessageCircle, Leaf } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { BRAND_INFO } from "../data/products";
@@ -6,10 +7,21 @@ import { calcDiscountPct } from "../utils/storeHelpers";
 
 export default function ProductCard({ product, onOpenDetail }) {
   const { addToCart } = useCart();
+  const navigate = useNavigate();
   const [selectedIdx, setSelectedIdx] = useState(0);
   const variants = product.variants || [];
   const variant = variants[selectedIdx] || variants[0] || { label: "Standard", price: 0, mrp: 0 };
+  const displayImage = variant.image || product.image;
   const discountPct = calcDiscountPct(variant.mrp, variant.price);
+  const detailPath = `/products/${encodeURIComponent(product.slug || product.id)}`;
+
+  const openProductPage = (hash = "") => {
+    if (onOpenDetail) {
+      onOpenDetail(hash ? { ...product, _openReview: true } : product);
+      return;
+    }
+    navigate(`${detailPath}${hash}`);
+  };
 
   const handleWhatsAppOrder = (e) => {
     e.stopPropagation();
@@ -21,9 +33,9 @@ export default function ProductCard({ product, onOpenDetail }) {
 
   return (
     <article className="ayuvya-product-card">
-      <div className="ayuvya-card-img-box" onClick={() => onOpenDetail(product)}>
-        {product.image ? (
-          <img src={product.image} alt={product.name} loading="lazy" />
+      <div className="ayuvya-card-img-box" onClick={() => openProductPage()}>
+        {displayImage ? (
+          <img src={displayImage} alt={product.name} loading="lazy" />
         ) : (
           <div
             style={{
@@ -53,7 +65,7 @@ export default function ProductCard({ product, onOpenDetail }) {
 
       <div className="ayuvya-card-body">
         <div
-          onClick={() => onOpenDetail({ ...product, _openReview: true })}
+          onClick={() => openProductPage("#reviews")}
           style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", cursor: "pointer" }}
           title="View or write a review for this product"
         >
@@ -88,7 +100,7 @@ export default function ProductCard({ product, onOpenDetail }) {
         </div>
 
         <h3
-          onClick={() => onOpenDetail(product)}
+          onClick={() => openProductPage()}
           style={{
             fontSize: 16,
             fontWeight: 800,

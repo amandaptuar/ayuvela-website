@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { useProducts } from "../context/ProductsContext";
 import ProductCard from "../components/ProductCard";
-import ProductModal from "../components/ProductModal";
 
 const HERO_SLIDES = [
   {
@@ -24,8 +23,8 @@ const HERO_SLIDES = [
       "Supports Daily Energy & Immunity*",
       "Convenient Daily Capsules",
     ],
-    productImage: "/images/moringa-capsules.jpg",
-    secondaryImage: "/images/spirulina-capsules.jpg",
+    productImage: "/images/products/moringa-main.jpg",
+    secondaryImage: "/images/products/spirulina-30-main.jpg",
     ctaTo: "/products?category=superfoods",
   },
   {
@@ -41,8 +40,8 @@ const HERO_SLIDES = [
       "Strengthens Gums & Fresh Breath*",
       "Safe For Everyday Use",
     ],
-    productImage: "/images/dant-manjan.jpg",
-    secondaryImage: "/images/mouthwash.jpg",
+    productImage: "/images/products/dant-manjan-main.jpg",
+    secondaryImage: "/images/products/mouthwash-main.jpg",
     ctaTo: "/products?category=oral-care",
   },
 ];
@@ -56,23 +55,23 @@ const OLIVE_MARQUEE = [
 const DEFAULT_CATEGORY_CARDS = [
   {
     title: "Ayurvedic\nSuperfoods",
-    to: "/products",
-    image: "/images/moringa-capsules.jpg",
+    to: "/products?category=superfoods",
+    image: "/images/products/moringa-main.jpg",
   },
   {
     title: "Daily\nNutrition",
-    to: "/products",
-    image: "/images/seabuckthorn-capsules.jpg",
+    to: "/products?category=superfoods",
+    image: "/images/products/seabuckthorn-main.jpg",
   },
   {
     title: "Ayurvedic\nOral Care",
-    to: "/products",
-    image: "/images/dant-manjan.jpg",
+    to: "/products?category=oral-care",
+    image: "/images/products/dant-manjan-main.jpg",
   },
   {
     title: "Shop All\nProducts",
     to: "/products",
-    image: "/images/mouthwash.jpg",
+    image: "/images/products/mouthwash-main.jpg",
   },
 ];
 
@@ -108,7 +107,6 @@ export default function HomePage() {
   const { products, categories, loading } = useProducts();
   const [slideIdx, setSlideIdx] = useState(0);
   const [activeTab, setActiveTab] = useState("best");
-  const [activeProduct, setActiveProduct] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -135,7 +133,7 @@ export default function HomePage() {
           {
             title: "Shop All\nProducts",
             to: "/products",
-            image: "/images/mouthwash.jpg",
+            image: "/images/products/mouthwash-main.jpg",
           },
         ]
       : DEFAULT_CATEGORY_CARDS;
@@ -318,7 +316,6 @@ export default function HomePage() {
                 <ProductCard
                   key={product.id}
                   product={product}
-                  onOpenDetail={setActiveProduct}
                 />
               ))}
             </div>
@@ -389,8 +386,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      <ProductModal product={activeProduct} onClose={() => setActiveProduct(null)} />
     </>
   );
 }

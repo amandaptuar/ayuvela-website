@@ -83,9 +83,11 @@ export function normalizeProduct(row) {
             label: v.label,
             price: Number(v.price),
             mrp: Number(v.mrp || v.price),
+            ...(v.image ? { image: v.image } : {}),
           }))
         : [],
     image: row.image || "",
+    gallery: Array.isArray(row.gallery) ? row.gallery : [],
     isActive: row.is_active ?? row.isActive ?? true,
     sortOrder: Number(row.sort_order ?? row.sortOrder ?? 0),
     createdAt: row.created_at || row.createdAt || null,
@@ -115,6 +117,7 @@ export function toDbProduct(input) {
     usage: String(input.usage || "").trim(),
     variants: Array.isArray(input.variants) ? input.variants : [],
     image: String(input.image || "").trim(),
+    gallery: Array.isArray(input.gallery) ? input.gallery : [],
     is_active: input.isActive !== false,
     sort_order: Number(input.sortOrder || 0),
   };

@@ -1,17 +1,42 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { X, Star, CheckCircle2, ShoppingCart, MessageCircle, Send, Leaf } from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { X, Star, CheckCircle2, ShoppingCart, MessageCircle, Send, Leaf, BookOpen } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useProducts } from "../context/ProductsContext";
 import { BRAND_INFO } from "../data/products";
 import { createProductReview, fetchProductReviews } from "../services/storeApi";
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export default function ProductModal({ product, onClose }) {
   const { addToCart } = useCart();
   const { products, refreshProducts } = useProducts();
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [activeImageSrc, setActiveImageSrc] = useState("");
   const reviewsSectionRef = useRef(null);
 
   const liveProduct = products.find((p) => p.id === product?.id) || product;
+  const isDbBacked = Boolean(liveProduct?.id && UUID_REGEX.test(String(liveProduct.id)));
+
+  const galleryItems = useMemo(() => {
+    if (!liveProduct) return [];
+    const items = [];
+    const seen = new Set();
+    const pushItem = (label, src) => {
+      if (src && !seen.has(src)) {
+        seen.add(src);
+        items.push({ label, src });
+      }
+    };
+    pushItem("Product", liveProduct.image);
+    for (const v of liveProduct.variants || []) {
+      if (v.image) pushItem(v.label, v.image);
+    }
+    for (const g of liveProduct.gallery || []) {
+      if (typeof g === "string") pushItem("View", g);
+      else if (g?.src) pushItem(g.label || "View", g.src);
+    }
+    return items;
+  }, [liveProduct]);
 
   const [reviews, setReviews] = useState([]);
   const [loadingReviews, setLoadingReviews] = useState(false);
@@ -29,7 +54,10 @@ export default function ProductModal({ product, onClose }) {
   const [reviewSuccess, setReviewSuccess] = useState(false);
 
   const loadReviews = useCallback(async (productId) => {
-    if (!productId) return;
+    if (!productId || !UUID_REGEX.test(String(productId))) {
+      setReviews([]);
+      return;
+    }
     setLoadingReviews(true);
     try {
       const list = await fetchProductReviews(productId);
@@ -41,6 +69,7 @@ export default function ProductModal({ product, onClose }) {
 
   useEffect(() => {
     setSelectedIdx(0);
+    setActiveImageSrc(product?.image || "");
     setShowReviewForm(Boolean(product?._openReview));
     setReviewError("");
     setReviewSuccess(false);
@@ -54,17 +83,30 @@ export default function ProductModal({ product, onClose }) {
     } else {
       setReviews([]);
     }
-  }, [product?.id, product?._openReview, loadReviews]);
+  }, [product?.id, product?.image, product?._openReview, loadReviews]);
 
   if (!liveProduct) return null;
   const variants = liveProduct.variants || [];
   const variant = variants[selectedIdx] || variants[0] || { label: "Standard", price: 0, mrp: 0 };
+  const mainPhoto = activeImageSrc || variant.image || liveProduct.image;
+  const usageLines = String(liveProduct.usage || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
 
   const reviewCount = loadingReviews ? Number(liveProduct.reviewsCount || 0) : reviews.length;
   const avgRating =
     !loadingReviews && reviews.length > 0
       ? reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length
       : Number(liveProduct.rating || 0);
+
+  const handleVariantSelect = (idx) => {
+    setSelectedIdx(idx);
+    const chosen = variants[idx];
+    if (chosen?.image) {
+      setActiveImageSrc(chosen.image);
+    }
+  };
 
   const handleWhatsApp = () => {
     const msg = encodeURIComponent(
@@ -75,6 +117,10 @@ export default function ProductModal({ product, onClose }) {
 
   const handleSubmitReview = async (e) => {
     e.preventDefault();
+    if (!isDbBacked) {
+      setReviewError("Please sync catalog products to Supabase in Admin to enable saving live reviews.");
+      return;
+    }
     setReviewError("");
     setSubmittingReview(true);
     try {
@@ -116,6 +162,7 @@ export default function ProductModal({ product, onClose }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            zIndex: 2,
           }}
         >
           <X size={20} />
@@ -124,45 +171,100 @@ export default function ProductModal({ product, onClose }) {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
             gap: 24,
             alignItems: "start",
           }}
         >
-          <div
-            style={{
-              background: "#FBF8EC",
-              borderRadius: 14,
-              overflow: "hidden",
-              border: "1px solid #e5e1d4",
-            }}
-          >
-            {liveProduct.image ? (
-              <img
-                src={liveProduct.image}
-                alt={liveProduct.name}
-                style={{ width: "100%", aspectRatio: "1/1", objectFit: "cover" }}
-              />
-            ) : (
+          {/* Left: Main Image + Label Gallery (Benefits, Ingredients, Directions) */}
+          <div>
+            <div
+              style={{
+                background: "#FBF8EC",
+                borderRadius: 14,
+                overflow: "hidden",
+                border: "1px solid #e5e1d4",
+              }}
+            >
+              {mainPhoto ? (
+                <img
+                  src={mainPhoto}
+                  alt={liveProduct.name}
+                  style={{ width: "100%", aspectRatio: "1/1", objectFit: "cover" }}
+                />
+              ) : (
+                <div
+                  style={{
+                    width: "100%",
+                    aspectRatio: "1/1",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#3D5F39",
+                    gap: 8,
+                    fontWeight: 700,
+                  }}
+                >
+                  <Leaf size={44} />
+                  <span>{liveProduct.name}</span>
+                </div>
+              )}
+            </div>
+
+            {galleryItems.length > 1 && (
               <div
                 style={{
-                  width: "100%",
-                  aspectRatio: "1/1",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "#3D5F39",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fill, minmax(66px, 1fr))",
                   gap: 8,
-                  fontWeight: 700,
+                  marginTop: 10,
                 }}
               >
-                <Leaf size={44} />
-                <span>{liveProduct.name}</span>
+                {galleryItems.map((g) => {
+                  const isActive = g.src === mainPhoto;
+                  return (
+                    <button
+                      key={g.src}
+                      type="button"
+                      onClick={() => setActiveImageSrc(g.src)}
+                      title={g.label}
+                      style={{
+                        borderRadius: 10,
+                        overflow: "hidden",
+                        border: isActive ? "2px solid #2d4820" : "1px solid #e5e1d4",
+                        background: "#FBF8EC",
+                        padding: 0,
+                        textAlign: "center",
+                      }}
+                    >
+                      <img
+                        src={g.src}
+                        alt={g.label}
+                        style={{ width: "100%", aspectRatio: "1/1", objectFit: "cover" }}
+                      />
+                      <div
+                        style={{
+                          fontSize: 9.5,
+                          fontWeight: 700,
+                          padding: "3px 4px",
+                          color: isActive ? "#1B2E04" : "#525252",
+                          background: isActive ? "#eef4e4" : "#ffffff",
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                      >
+                        {g.label}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
 
+          {/* Right: Product Info, Details, Ingredients & Directions for Use */}
           <div>
             <span
               style={{
@@ -207,7 +309,9 @@ export default function ProductModal({ product, onClose }) {
               )}
             </div>
 
-            <p style={{ fontSize: 14, color: "#525252", marginBottom: 16 }}>{liveProduct.shortDesc}</p>
+            <p style={{ fontSize: 14, color: "#374151", lineHeight: 1.55, marginBottom: 16 }}>
+              {liveProduct.shortDesc}
+            </p>
 
             {variants.length > 0 && (
               <div style={{ marginBottom: 14 }}>
@@ -218,7 +322,7 @@ export default function ProductModal({ product, onClose }) {
                       key={v.label}
                       type="button"
                       className={`variant-pill ${idx === selectedIdx ? "active" : ""}`}
-                      onClick={() => setSelectedIdx(idx)}
+                      onClick={() => handleVariantSelect(idx)}
                     >
                       {v.label} — ₹{v.price}
                     </button>
@@ -261,32 +365,86 @@ export default function ProductModal({ product, onClose }) {
               style={{
                 background: "#FBF8EC",
                 borderRadius: 12,
-                padding: 14,
+                padding: 15,
                 fontSize: 13.5,
                 border: "1px solid #e5e1d4",
+                display: "flex",
+                flexDirection: "column",
+                gap: 12,
               }}
             >
               {liveProduct.benefits?.length > 0 && (
-                <>
-                  <strong style={{ display: "block", marginBottom: 8 }}>Key Benefits:</strong>
+                <div>
+                  <strong style={{ display: "block", marginBottom: 8, color: "#1B2E04" }}>
+                    Key Benefits:
+                  </strong>
                   <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
                     {liveProduct.benefits.map((b) => (
-                      <li key={b} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <CheckCircle2 size={15} color="#2f7d3a" style={{ flexShrink: 0 }} />
+                      <li key={b} style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                        <CheckCircle2 size={15} color="#2f7d3a" style={{ flexShrink: 0, marginTop: 2 }} />
                         <span>{b}</span>
                       </li>
                     ))}
                   </ul>
-                </>
-              )}
-              {liveProduct.ingredients?.length > 0 && (
-                <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid #e5e1d4" }}>
-                  <strong>Ingredients:</strong> {liveProduct.ingredients.join(", ")}
                 </div>
               )}
-              {liveProduct.usage && (
-                <div style={{ marginTop: 6 }}>
-                  <strong>How to Use:</strong> {liveProduct.usage}
+
+              {liveProduct.ingredients?.length > 0 && (
+                <div style={{ paddingTop: 10, borderTop: "1px solid #e5e1d4" }}>
+                  <strong style={{ display: "block", marginBottom: 6, color: "#1B2E04" }}>
+                    Ingredients:
+                  </strong>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {liveProduct.ingredients.map((ing) => (
+                      <span
+                        key={ing}
+                        style={{
+                          fontSize: 12,
+                          fontWeight: 600,
+                          background: "#ffffff",
+                          border: "1px solid #d4cec4",
+                          padding: "3px 9px",
+                          borderRadius: 999,
+                          color: "#1B2E04",
+                        }}
+                      >
+                        {ing}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {usageLines.length > 0 && (
+                <div
+                  style={{
+                    paddingTop: 10,
+                    borderTop: "1px solid #e5e1d4",
+                    background: "#eef4e4",
+                    margin: "0 -5px -5px",
+                    padding: 12,
+                    borderRadius: 10,
+                  }}
+                >
+                  <strong
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6,
+                      marginBottom: 6,
+                      color: "#1B2E04",
+                    }}
+                  >
+                    <BookOpen size={15} color="#2d4820" />
+                    Directions for Use:
+                  </strong>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 5, color: "#1f2937" }}>
+                    {usageLines.map((line, i) => (
+                      <div key={i} style={{ fontSize: 13, lineHeight: 1.45 }}>
+                        {line}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
