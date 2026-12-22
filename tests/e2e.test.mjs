@@ -236,6 +236,7 @@ test("Official price list, Dant Manjan 30g & 50g, videos (0358 first), reviews, 
   assert.equal(BRAND_INFO.email, "Ayuvelaayurveda468@gmail.com");
   assert.match(BRAND_INFO.phone, /8630802632/);
   assert.match(BRAND_INFO.secondaryPhone, /8755141790/);
+  assert.equal(BRAND_INFO.whatsappNumber, "918630802632");
 
   assert.equal(STORE_VIDEOS.length, 4);
   assert.equal(STORE_VIDEOS[0].src, "/videos/IMG_0358.MP4");

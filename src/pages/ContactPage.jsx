@@ -260,7 +260,7 @@ export default function ContactPage() {
                   style={{ width: "100%" }}
                 >
                   <MessageCircle size={18} />
-                  WhatsApp Chat ({BRAND_INFO.secondaryPhone})
+                  WhatsApp Chat ({BRAND_INFO.phone})
                 </a>
                 <a
                   href={`https://wa.me/${BRAND_INFO.secondaryWhatsappNumber}?text=${encodeURIComponent(
@@ -272,7 +272,7 @@ export default function ContactPage() {
                   style={{ width: "100%" }}
                 >
                   <MessageCircle size={18} />
-                  WhatsApp Chat ({BRAND_INFO.phone})
+                  WhatsApp Chat ({BRAND_INFO.secondaryPhone})
                 </a>
               </div>
             </div>

@@ -9,7 +9,7 @@ const POLICY_CONTENT = {
     title: "Terms & Conditions",
     body: [
       "Welcome to Ayuvela Ayurveda. By accessing or purchasing from our website (ayuvelaayurveda.com), you agree to abide by these Terms & Conditions.",
-      "Orders & Payments: All product prices are listed in INR. Orders may be placed online or via our official WhatsApp (+91 8755141790).",
+      "Orders & Payments: All product prices are listed in INR. Orders may be placed online or via our official WhatsApp (+91 8630802632).",
       "Shipping & Delivery: We ship across Delhi NCR, Uttar Pradesh, and all across India. Orders are typically dispatched within 24–48 business hours.",
       "Cancellations, Returns & Refunds: Orders can be cancelled before dispatch. Unopened, undamaged products in original packaging are eligible for return/replacement within 7 days of delivery.",
     ],
@@ -27,7 +27,7 @@ const POLICY_CONTENT = {
     body: [
       "Pan-India Delivery: We deliver across Delhi NCR, Uttar Pradesh, and major pin codes across India.",
       "Free Shipping: Enjoy free delivery on all orders above ₹499. Orders below ₹499 carry a nominal ₹49 shipping fee.",
-      "Support: For any order or return query, reach us 24/7 on WhatsApp at +91 8755141790.",
+      "Support: For any order or return query, reach us 24/7 on WhatsApp at +91 8630802632.",
     ],
   },
 };
@@ -170,7 +170,7 @@ export default function Footer() {
               <br />
               Phone / WhatsApp:{" "}
               <a
-                href={`https://wa.me/${BRAND_INFO.secondaryWhatsappNumber}`}
+                href={`https://wa.me/${BRAND_INFO.whatsappNumber}`}
                 target="_blank"
                 rel="noreferrer"
                 style={{ fontWeight: 700, color: "#1B2E04" }}
@@ -179,7 +179,7 @@ export default function Footer() {
               </a>
               {", "}
               <a
-                href={`https://wa.me/${BRAND_INFO.whatsappNumber}`}
+                href={`https://wa.me/${BRAND_INFO.secondaryWhatsappNumber}`}
                 target="_blank"
                 rel="noreferrer"
                 style={{ fontWeight: 700, color: "#1B2E04" }}
@@ -233,7 +233,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  WhatsApp ({BRAND_INFO.secondaryPhone})
+                  WhatsApp ({BRAND_INFO.phone})
                 </a>
               </li>
               <li>
@@ -242,7 +242,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  WhatsApp ({BRAND_INFO.phone})
+                  WhatsApp ({BRAND_INFO.secondaryPhone})
                 </a>
               </li>
               <li>
